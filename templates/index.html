@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YuiMedi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="page">
+
+        <!-- header -->
+        <header class="header">
+            <h1 class="logo">
+                <a href="{{ url_for('index') }}">YuiMedi</a>
+            </h1>
+
+            <nav class="metanav">
+                {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('auth.login') }}">LogIn</a>
+                <a href="{{ url_for('auth.register') }}">Signup</a>
+                <a href="{{ url_for('auth.password_reset_request') }}">PasswordReset</a>
+                {% else %}
+                <a href="{{ url_for('auth.logout') }}">LogOut</a>
+                {% endif %}
+            </nav>
+        </header>
+
+        <!-- flash messages -->
+        {% for message in get_flashed_messages() %}
+        <div class="flash">{{ message }}</div>
+        {% endfor %}
+
+        <!-- main -->
+        <main class="main">
+            {% if current_user.is_authenticated %}
+            <p class="greeting">{{ current_user.name }} さんこんにちは</p>
+            {% else %}
+            <p class="greeting">ログインしていません</p>
+            {% endif %}
+
+            <h2>Hello world!</h2>
+            <p class="only-desktop">PCではこのメッセージが見えます。</p>
+            <p class="only-mobile">スマホではこのメッセージが見えます。</p>
+        </main>
+
+    </div>
+</body>
+
+</html>
