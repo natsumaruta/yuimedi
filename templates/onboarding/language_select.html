@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="{{ get_locale() }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YuiMedi | 言語選択</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="page">
+
+        <!-- header -->
+        <header class="header">
+            <h1 class="logo">
+                <a href="{{ url_for('index') }}">YuiMedi</a>
+            </h1>
+        </header>
+
+        <!-- main -->
+        <main class="main">
+            <h2>{{ _('言語を選択してください') }}</h2>
+            <p style="margin-bottom:20px;">{{ _('Please select your preferred language') }}</p>
+
+            <div class="grid2">
+                <a class="bigbtn" href="{{ url_for('i18n.set_lang', lang='ja', next=url_for('index')) }}">🇯🇵 日本語</a>
+                <a class="bigbtn btn-outline"
+                    href="{{ url_for('i18n.set_lang', lang='en', next=url_for('index')) }}">🇬🇧 English</a>
+            </div>
+
+            <div class="grid2">
+                <a class="bigbtn btn-outline"
+                    href="{{ url_for('i18n.set_lang', lang='vi', next=url_for('index')) }}">🇻🇳 Tiếng Việt</a>
+                <a class="bigbtn btn-outline"
+                    href="{{ url_for('i18n.set_lang', lang='zh', next=url_for('index')) }}">🇨🇳 中文</a>
+            </div>
+
+            <p style="margin-top:24px; font-size:0.9em; color:#666;">
+                {{ _('現在の言語') }}：{{ get_locale() }}
+            </p>
+        </main>
+
+    </div>
+</body>
+
+</html>

@@ -1,43 +1,69 @@
 """
 ■app.pyの役割
 LoginManagerをインポートして初期化
+Babelの初期化:PythonのFlaskで多言語対応(i18n, l10n)をするためのライブラリ
 """
 
-from flask import Flask, render_template, redirect, url_for
+from flask import Flask, render_template, redirect, url_for, session, request
 from flask_login import LoginManager
-from routes import auth_bp
+from flask_babel import Babel, get_locale as get_babel_locale
 from config import User
 
-app = Flask(__name__)
-app.secret_key = "secret"
-
-login_manager = LoginManager(
-    app
-)  # flask_loginの管理役（ログイン状態の管理や保護機能）を、このアプリappに紐づけて使えるようにする初期化
-login_manager.login_view = (
-    "auth.login"  # 未ログインの人が「ログインが必要なページ」を開いたときにroutes/auth.pyのlogin関数に案内
-)
+babel = Babel()
 
 
-# Flask-Loginがユーザー情報を取得するためのメソッド
-@login_manager.user_loader
-def load_user(user_id):
-    return User.get_by_id(user_id)
+def create_app():
+    app = Flask(__name__)
+    app.secret_key = "secret"
 
+    # --- Flask-Babel設定 ---
 
-# ログインしていないとアクセスできないページにアクセスがあった場合の処理
-@login_manager.unauthorized_handler
-def unauthorized_handler():
-    return redirect(url_for("login"))
+    # デフォルトとして使用されるロケール（言語と地域の組み合わせ）
+    app.config["BABEL_DEFAULT_LOCALE"] = "ja"
+    # アプリケーションがサポートするロケールのリスト
+    app.config["BABEL_SUPPORTED_LOCALES"] = ["ja", "en", "vi", "zh"]
+    # アプリケーションでデフォルトとして使用されるタイムゾーンを**「アジア/東京」**に設定
+    app.config["BABEL_DEFAULT_TIMEZONE"] = "Asia/Tokyo"
 
+    # selector関数を引数で渡す（デコレータ使わない）
+    def _select_locale():
+        """ユーザーの言語を決定"""
+        # 1. セッションに言語設定があればそれを使用
+        # 2. クエリパラメータ(e.g., ?lang=en)に言語設定があればそれを使用
+        # 3. どちらもなければデフォルトロケールを使用
+        return session.get("lang") or request.args.get("lang") or app.config["BABEL_DEFAULT_LOCALE"]
 
-app.register_blueprint(auth_bp)
+    # Babel初期化（アプリ全体に1回だけ）
+    babel.init_app(app, locale_selector=_select_locale)
 
+    # --- Flask-Login設定 ---
+    login_manager = LoginManager(app)  # flask_loginの初期化
+    login_manager.login_view = "auth.login"  # 未ログインの人が「ログインが必要なページ」を開いたときにroutes/auth.pyのlogin関数に案内
 
-@app.route("/")
-def index():
-    return render_template("index.html")
+    # Flask-Loginがユーザー情報を取得するためのメソッド
+    @login_manager.user_loader
+    def load_user(user_id):
+        return User.get_by_id(user_id)
 
+    # ログインしていないとアクセスできないページにアクセスがあった場合の処理
+    @login_manager.unauthorized_handler
+    def unauthorized_handler():
+        return redirect(url_for("auth.login"))
 
-if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=8000, debug=True)
+    # ★ トップページルート
+    @app.route("/")
+    def index():
+        current_locale = get_babel_locale()
+        print(f"Current Locale: {current_locale}")
+        return render_template("index.html")
+
+    # Blueprint登録
+    from routes.auth import auth_bp
+    from routes.i18n import i18n_bp
+    from routes.onboarding import onboarding_bp
+
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(i18n_bp)
+    app.register_blueprint(onboarding_bp)
+
+    return app
