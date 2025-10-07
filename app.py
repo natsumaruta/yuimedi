@@ -61,9 +61,11 @@ def create_app():
     from routes.auth import auth_bp
     from routes.i18n import i18n_bp
     from routes.onboarding import onboarding_bp
+    from routes.symptom import symptom_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(i18n_bp)
     app.register_blueprint(onboarding_bp)
+    app.register_blueprint(symptom_bp)
 
     return app

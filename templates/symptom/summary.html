@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="{{ get_locale() }}">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ _('自己問診票') }} | YuiMedi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .sheet {
+            background: #fff;
+            border: 1px solid #f0dbe5;
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 8px
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #f3f4f6;
+            margin: 4px 6px 0 0
+        }
+
+        .printbar {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-bottom: 10px
+        }
+
+        .btn {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #2b3a55;
+            background: #2b3a55;
+            color: #fff;
+            text-decoration: none
+        }
+
+        .btn-outline {
+            background: #fff;
+            color: #2b3a55
+        }
+
+        @media print {
+
+            .printbar,
+            .header a {
+                display: none
+            }
+
+            body {
+                background: #fff
+            }
+
+            .page {
+                border: 0;
+                box-shadow: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <header class="header">
+            <h1 class="logo"><a href="{{ url_for('index') }}">YuiMedi</a></h1>
+        </header>
+
+        <div class="printbar">
+            <button class="btn" onclick="window.print()">{{ _('医療職に見せる（印刷/共有）') }}</button>
+            <a class="btn btn-outline" href="{{ url_for('symptom.input') }}">{{ _('修正する') }}</a>
+        </div>
+
+        <div class="sheet">
+            <h2>{{ _('自己問診票') }}</h2>
+
+            <p><strong>{{ _('氏名') }}</strong>：{{ user.name }}</p>
+            {% if user.profile and user.profile.age %}
+            <p><strong>{{ _('年齢') }}</strong>：{{ user.profile.age }}</p>
+            {% endif %}
+
+            <p><strong>{{ _('主な症状') }}</strong>：
+                {% if labels and labels|length %}
+                {% for l in labels %}<span class="badge">{{ l }}</span>{% endfor %}
+                {% else %}
+                {{ _('（未選択）') }}
+                {% endif %}
+            </p>
+
+            <div class="row">
+                <p><strong>{{ _('発症日時') }}</strong>：{{ data.onset or _('不明') }}</p>
+                <p><strong>{{ _('体温') }}</strong>：{{ data.temperature or _('未測定') }}</p>
+            </div>
+
+            <p><strong>{{ _('補足') }}</strong><br>
+                {{ data.note or _('特記事項なし') }}
+            </p>
+
+            {% if user.profile %}
+            <hr>
+            <p><strong>{{ _('既往歴') }}</strong><br>{{ user.profile.medical_history or _('なし') }}</p>
+            <p><strong>{{ _('アレルギー') }}</strong><br>{{ user.profile.allergy or _('なし') }}</p>
+            <p><strong>{{ _('住所（市町村）') }}</strong>：{{ user.profile.municipality or '' }}</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+
+</html>

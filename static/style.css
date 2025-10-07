@@ -505,3 +505,32 @@ select {
     background: #fff;
     color: #2b3a55;
 }
+
+.main-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+}
+
+.bigbtn.primary {
+    width: 90%;
+    background: #e87a90;
+    /* 桜色 */
+    color: white;
+    font-size: 1.4em;
+    padding: 18px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.bigbtn.secondary {
+    width: 60%;
+    background: #3b4b6b;
+    /* 穏やかな紺色 */
+    color: white;
+    font-size: 1.1em;
+    padding: 14px;
+    border-radius: 10px;
+    text-align: center;
+}

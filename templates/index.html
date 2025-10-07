@@ -38,12 +38,16 @@
         <!-- main -->
         <main class="main">
             {% if current_user.is_authenticated %}
-            <p class="greeting">{{ current_user.name }} さんこんにちは</p>
+            <p class="greeting">{{ current_user.name }}{{ ('のことが心配です…') }}</p>
             {% else %}
-            <p class="greeting">ログインしていません</p>
+            <p class="greeting">{{ ('ログインしていません') }}</p>
             {% endif %}
 
-            <h2>Hello world!</h2>
+            <h2>{{ _('体調が悪いですか？') }}</h2>
+            <div class="main-buttons">
+                <a class="bigbtn primary" href="{{ url_for('symptom.input') }}">🏥 {{ _('病院またはドラッグストアに行く') }}</a>
+                <a class="bigbtn secondary" href="{{ url_for('symptom.emergency') }}">🚨 {{ _('夜間・救急受診希望') }}</a>
+            </div>
             <p class="only-desktop">PCではこのメッセージが見えます。</p>
             <p class="only-mobile">スマホではこのメッセージが見えます。</p>
         </main>

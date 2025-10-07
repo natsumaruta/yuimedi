@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="{{ get_locale() }}">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ _('夜間・救急案内') }} | YuiMedi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="page">
+        <header class="header">
+            <h1 class="logo"><a href="{{ url_for('index') }}">YuiMedi</a></h1>
+        </header>
+
+        <main class="main">
+            <h2>🚑 {{ _('夜間・救急案内') }}</h2>
+            <ul>
+                <li>{{ _('#7119（救急相談センター）に電話：症状の緊急度を看護師が相談に乗ります') }}</li>
+                <li>{{ _('意識障害・強い胸痛・激しい呼吸困難などは 119 で救急要請') }}</li>
+                <li>{{ _('自治体の夜間診療所：後で地図・検索を連携予定') }}</li>
+            </ul>
+        </main>
+    </div>
+</body>
+
+</html>
