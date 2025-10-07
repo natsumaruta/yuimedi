@@ -1,0 +1,17 @@
+{
+    "ja": {
+        "fever": "発熱",
+        "headache": "頭痛",
+        "cough": "咳"
+    },
+    "en": {
+        "fever": "Fever",
+        "headache": "Headache",
+        "cough": "Cough"
+    },
+    "vi": {
+        "fever": "Sốt",
+        "headache": "Đau đầu",
+        "cough": "Ho"
+    }
+}

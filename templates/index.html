@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YuiMedi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="page">
+
+        <!-- header -->
+        <header class="header">
+            <h1 class="logo">
+                <a href="{{ url_for('index') }}">YuiMedi</a>
+            </h1>
+
+            <nav class="metanav">
+                {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('auth.login') }}">LogIn</a>
+                <a href="{{ url_for('auth.register') }}">Signup</a>
+                <a href="{{ url_for('auth.password_reset_request') }}">PasswordReset</a>
+                {% else %}
+                <a href="{{ url_for('onboarding.language_select') }}">Language</a>
+                <a href="{{ url_for('onboarding.profile_setup') }}">Profile</a>
+                <a href="{{ url_for('auth.logout') }}">LogOut</a>
+                {% endif %}
+            </nav>
+        </header>
+
+        <!-- flash messages -->
+        {% for message in get_flashed_messages() %}
+        <div class="flash">{{ message }}</div>
+        {% endfor %}
+
+        <!-- main -->
+        <main class="main">
+            {% if current_user.is_authenticated %}
+            <p class="greeting">{{ current_user.name }}{{ ('のことが心配です…') }}</p>
+            {% else %}
+            <p class="greeting">{{ ('ログインしていません') }}</p>
+            {% endif %}
+
+            <h2>{{ _('体調が悪いですか？') }}</h2>
+            <div class="main-buttons">
+                <a class="bigbtn primary" href="{{ url_for('symptom.input') }}">🏥 {{ _('病院またはドラッグストアに行く') }}</a>
+                <a class="bigbtn secondary" href="{{ url_for('symptom.emergency') }}">🚨 {{ _('夜間・救急受診希望') }}</a>
+            </div>
+            <p class="only-desktop">PCではこのメッセージが見えます。</p>
+            <p class="only-mobile">スマホではこのメッセージが見えます。</p>
+        </main>
+
+    </div>
+</body>
+
+</html>
