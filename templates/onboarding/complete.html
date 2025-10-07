@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="{{ get_locale() }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YuiMedi | セットアップ完了</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="page">
+
+        <!-- header -->
+        <header class="header">
+            <h1 class="logo">
+                <a href="{{ url_for('index') }}">YuiMedi</a>
+            </h1>
+        </header>
+
+        <!-- main -->
+        <main class="main">
+            <h2>🎉 {{ _('セットアップ完了！') }}</h2>
+            <p style="margin-bottom:20px;">{{ _('Welcome to YuiMedi! You are all set up.') }}</p>
+
+            <div class="grid2">
+                <a href="{{ url_for('index') }}" class="bigbtn">{{ _('ホームへ') }}</a>
+                <a href="{{ url_for('onboarding.profile_setup') }}" class="bigbtn btn-outline">{{ _('プロフィールを編集') }}</a>
+            </div>
+        </main>
+
+    </div>
+</body>
+
+</html>
