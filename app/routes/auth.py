@@ -15,7 +15,7 @@ from werkzeug.security import generate_password_hash, check_password_hash  # ハ
 from peewee import IntegrityError
 from uuid import uuid4
 from datetime import datetime
-from config import User, PasswordResetToken
+from app.config import User, PasswordResetToken
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -65,7 +65,7 @@ def login():
         if user is not None and check_password_hash(user.password, request.form["password"]):
             login_user(user)
             flash(f"ようこそ！ {user.name} さん")
-            return redirect(url_for("auth.login"))
+            return redirect(url_for("index"))
 
         # NGならフラッシュメッセージを設定
         flash("認証に失敗しました")

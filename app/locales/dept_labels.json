@@ -1,0 +1,207 @@
+{
+    "内科": {
+        "en": "Internal Medicine",
+        "vi": "Nội khoa",
+        "zh": "内科"
+    },
+    "消化器内科": {
+        "en": "Gastroenterology",
+        "vi": "Tiêu hoá",
+        "zh": "消化内科"
+    },
+    "循環器内科": {
+        "en": "Cardiology",
+        "vi": "Tim mạch",
+        "zh": "心血管内科"
+    },
+    "呼吸器内科": {
+        "en": "Pulmonology",
+        "vi": "Hô hấp",
+        "zh": "呼吸内科"
+    },
+    "内分泌内科": {
+        "en": "Endocrinology",
+        "vi": "Nội tiết",
+        "zh": "内分泌内科"
+    },
+    "糖尿病内科": {
+        "en": "Diabetes Medicine",
+        "vi": "Nội tiết - Tiểu đường",
+        "zh": "糖尿病内科"
+    },
+    "腎臓内科": {
+        "en": "Nephrology",
+        "vi": "Thận",
+        "zh": "肾脏内科"
+    },
+    "神経内科": {
+        "en": "Neurology",
+        "vi": "Thần kinh",
+        "zh": "神经内科"
+    },
+    "血液内科": {
+        "en": "Hematology",
+        "vi": "Huyết học",
+        "zh": "血液内科"
+    },
+    "感染症内科": {
+        "en": "Infectious Diseases",
+        "vi": "Truyền nhiễm",
+        "zh": "感染症内科"
+    },
+    "外科": {
+        "en": "Surgery",
+        "vi": "Ngoại khoa",
+        "zh": "外科"
+    },
+    "消化器外科": {
+        "en": "Gastrointestinal Surgery",
+        "vi": "Phẫu thuật tiêu hoá",
+        "zh": "消化外科"
+    },
+    "心臓血管外科": {
+        "en": "Cardiovascular Surgery",
+        "vi": "Phẫu thuật tim mạch",
+        "zh": "心血管外科"
+    },
+    "呼吸器外科": {
+        "en": "Thoracic Surgery",
+        "vi": "Phẫu thuật ngực",
+        "zh": "胸外科"
+    },
+    "整形外科": {
+        "en": "Orthopedic Surgery",
+        "vi": "Chỉnh hình",
+        "zh": "整形外科"
+    },
+    "脳神経外科": {
+        "en": "Neurosurgery",
+        "vi": "Phẫu thuật thần kinh",
+        "zh": "神经外科"
+    },
+    "形成外科": {
+        "en": "Plastic Surgery",
+        "vi": "Phẫu thuật tạo hình",
+        "zh": "整形外科（形成）"
+    },
+    "乳腺外科": {
+        "en": "Breast Surgery",
+        "vi": "Phẫu thuật tuyến vú",
+        "zh": "乳腺外科"
+    },
+    "泌尿器科": {
+        "en": "Urology",
+        "vi": "Tiết niệu",
+        "zh": "泌尿科"
+    },
+    "皮膚科": {
+        "en": "Dermatology",
+        "vi": "Da liễu",
+        "zh": "皮肤科"
+    },
+    "小児科": {
+        "en": "Pediatrics",
+        "vi": "Nhi khoa",
+        "zh": "儿科"
+    },
+    "産婦人科": {
+        "en": "Obstetrics and Gynecology",
+        "vi": "Sản phụ khoa",
+        "zh": "妇产科"
+    },
+    "眼科": {
+        "en": "Ophthalmology",
+        "vi": "Mắt",
+        "zh": "眼科"
+    },
+    "耳鼻咽喉科": {
+        "en": "Otorhinolaryngology",
+        "vi": "Tai Mũi Họng",
+        "zh": "耳鼻喉科"
+    },
+    "歯科": {
+        "en": "Dentistry",
+        "vi": "Nha khoa",
+        "zh": "牙科"
+    },
+    "口腔外科": {
+        "en": "Oral Surgery",
+        "vi": "Phẫu thuật miệng",
+        "zh": "口腔外科"
+    },
+    "精神科": {
+        "en": "Psychiatry",
+        "vi": "Tâm thần",
+        "zh": "精神科"
+    },
+    "心療内科": {
+        "en": "Psychosomatic Medicine",
+        "vi": "Tâm thể",
+        "zh": "身心内科"
+    },
+    "リハビリテーション科": {
+        "en": "Rehabilitation",
+        "vi": "Phục hồi chức năng",
+        "zh": "康复科"
+    },
+    "麻酔科": {
+        "en": "Anesthesiology",
+        "vi": "Gây mê hồi sức",
+        "zh": "麻醉科"
+    },
+    "放射線科": {
+        "en": "Radiology",
+        "vi": "Chẩn đoán hình ảnh",
+        "zh": "放射科"
+    },
+    "救急科": {
+        "en": "Emergency Medicine",
+        "vi": "Cấp cứu",
+        "zh": "急诊科"
+    },
+    "アレルギー科": {
+        "en": "Allergology",
+        "vi": "Dị ứng",
+        "zh": "过敏科"
+    },
+    "リウマチ科": {
+        "en": "Rheumatology",
+        "vi": "Thấp khớp",
+        "zh": "风湿科"
+    },
+    "産科": {
+        "en": "Obstetrics",
+        "vi": "Sản khoa",
+        "zh": "产科"
+    },
+    "婦人科": {
+        "en": "Gynecology",
+        "vi": "Phụ khoa",
+        "zh": "妇科"
+    },
+    "ペインクリニック": {
+        "en": "Pain Clinic",
+        "vi": "Phòng đau",
+        "zh": "疼痛门诊"
+    },
+    "総合診療科": {
+        "en": "General Medicine",
+        "vi": "Y học tổng quát",
+        "zh": "综合内科"
+    },
+    "腫瘍内科": {
+        "en": "Oncology",
+        "vi": "Ung bướu",
+        "zh": "肿瘤内科"
+    },
+    "緩和ケア科": {
+        "en": "Palliative Care",
+        "vi": "Chăm sóc giảm nhẹ",
+        "zh": "缓和医疗科"
+    },
+    "漢方内科": {
+        "en": "Oriental Medicine",
+        "vi": "Y học cổ truyền",
+        "zh": "中医科"
+    }
+}

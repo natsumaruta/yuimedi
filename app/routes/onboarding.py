@@ -8,7 +8,7 @@ onboarding ：「新しい利用者を迎え入れて使い方を案内するこ
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_babel import get_locale, _
 from flask_login import current_user
-from config import Profile
+from app.config import Profile
 from datetime import datetime
 
 
