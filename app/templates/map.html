@@ -4,73 +4,121 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Yuidemi</title>
     <!-- 1. Leaflet の標準スタイル -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <!-- 2. あなたのカスタムスタイル -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='leaflet.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <style>
-    /* 一時確認用。地図ボックスの高さが0だと絶対に表示されません */
     #map {
         height: 60vh;
+        /* 好みで 500px など固定でもOK */
+        min-height: 420px;
+        /* 低めの画面でも潰れない用 */
         width: 100%;
-        outline: 2px dashed #999;
     }
 </style>
 
 <body>
 
-    <div class="center">
-        <div class="btn-margin">
-            <button id="btn" class="btn btn-outline-primary btn-lg">
-                現在位置を取得する
-            </button>
-        </div>
-        <div class="txt-margin">
-            <p>緯度：<span id="latitude">???</span><span>度</span></p>
-            <p>経度：<span id="longitude">???</span><span>度</span></p>
-        </div>
+    <div class="controls">
+        <select id="kind" class="select">
+            <option value="">行き先</option>
+            <option value="hospital">病院</option>
+            <option value="clinic">診療所</option>
+            <option value="dental">歯科</option>
+            <option value="pharmacy">薬局</option>
+        </select>
+        <button id="btn" class="btn btn-outline">現在位置を取得する</button>
+
     </div>
-    <!-- 位置取得ボタンの近くに追加 -->
-    <label for="kind">表示する種別：</label>
-    <!-- 種別フィルタを使うなら（任意） -->
-    <select id="kind">
-        <option value="">すべて</option>
-        <option value="hospital">病院</option>
-        <option value="clinic">診療所</option>
-        <option value="dental">歯科</option>
-        <option value="pharmacy">薬局</option>
-    </select>
-    <!-- <select id="dept" multiple size="6">
-        <option value="">診療科（すべて）</option>
-    </select> -->
-    
-    <!-- 診療科（チェックボックスをここに描画） -->
+    <!-- 診療科：ここにJSで挿入 -->
     <div id="dept-box"></div>
 
+
     <script>
+        // JSON を読んで診療科ボタンを描画
         fetch("{{ url_for('static', filename='locales/dept_labels.json') }}")
             .then(res => res.json())
             .then(data => {
                 const box = document.getElementById("dept-box");
-                Object.entries(data).forEach(([jp, info]) => {
-                    const id = `dept_${jp}`;
-                    box.insertAdjacentHTML("beforeend", `
-            <label style="display:inline-block; margin-right:10px;">
-            <input type="checkbox" class="dept-check" value="${jp}" id="${id}">
-            ${jp}
-            </label>
-        `);
+                const frag = document.createDocumentFragment();
+
+                Object.keys(data).forEach(jp => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "dept-btn";
+                    btn.setAttribute("aria-pressed", "false");
+                    btn.dataset.value = jp;   // 送信用の値
+                    btn.textContent = jp;     // 表示（日本語）。言語切替したければここで差し替え
+                    frag.appendChild(btn);
                 });
+
+                box.appendChild(frag);
             })
             .catch(err => console.error("診療科リストの読み込みに失敗:", err));
 
+        // 選択中の診療科を配列で取得（.is-active）
         function getSelectedDepts() {
-            return Array.from(document.querySelectorAll(".dept-check:checked"))
-                .map(el => el.value);
+            return Array.from(document.querySelectorAll("#dept-box .dept-btn.is-active"))
+                .map(el => el.dataset.value);
         }
+
+        // 診療科ボタン：トグル動作＋再検索
+        document.addEventListener("click", (e) => {
+            const btn = e.target.closest(".dept-btn");
+            if (!btn) return;
+
+            const active = btn.classList.toggle("is-active");
+            btn.setAttribute("aria-pressed", active ? "true" : "false");
+
+            // 直近中心 & 現在の種別で再読込
+            loadFacilities(
+                lastCenter.lat,
+                lastCenter.lng,
+                RADIUS_KM,
+                (document.getElementById("kind")?.value || ""),
+                getSelectedDepts()
+            );
+        });
+
+        // 種別変更で再読込
+        document.getElementById("kind")?.addEventListener("change", () => {
+            loadFacilities(
+                lastCenter.lat,
+                lastCenter.lng,
+                RADIUS_KM,
+                (document.getElementById("kind").value || ""),
+                getSelectedDepts()
+            );
+        });
+
+        // 位置取得ボタン（囲みはCSSで外してある）
+        document.getElementById("btn").onclick = () => {
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    setUserLocation(lat, lng);
+                    loadFacilities(lat, lng, RADIUS_KM, (document.getElementById("kind")?.value || ""), getSelectedDepts());
+                    const latEl = document.getElementById("latitude");
+                    const lngEl = document.getElementById("longitude");
+                    if (latEl) latEl.textContent = lat;
+                    if (lngEl) lngEl.textContent = lng;
+                },
+                err => {
+                    console.warn("位置情報エラー:", err);
+                    alert("現在地が取得できませんでした。デフォルト位置で表示します。");
+                    if (!userMarker) {
+                        userMarker = L.marker([DEFAULT_LAT, DEFAULT_LNG]).addTo(map).bindPopup("デフォルト位置");
+                    }
+                    loadFacilities(DEFAULT_LAT, DEFAULT_LNG, RADIUS_KM, (document.getElementById("kind")?.value || ""), getSelectedDepts());
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+            );
+        };
     </script>
 
     <!-- 地図を表示するためのdiv -->

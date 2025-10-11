@@ -534,3 +534,346 @@ select {
     border-radius: 10px;
     text-align: center;
 }
+/* ====== Map Controls (kind + dept) ====== */
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    margin: 10px 0 12px;
+}
+
+.controls .block {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--sakura-200);
+    border-radius: 10px;
+    background: linear-gradient(0deg, var(--sakura-50), var(--white));
+}
+
+/* プルダウン */
+.select {
+    appearance: none;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--white);
+    min-height: 40px;
+}
+
+/* 診療科ボックス（スクロール＆グリッド） */
+#dept-box {
+    border: 1px solid var(--sakura-200);
+    border-radius: 12px;
+    background: var(--white);
+    padding: 10px;
+    margin: 8px 0 12px;
+    max-height: 200px;
+    /* 高さを固定して */
+    overflow: auto;
+    /* スクロール可能に */
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+}
+
+/* ピル（タグ）風チェックボックス */
+.dept-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    cursor: pointer;
+    background: #fff;
+    user-select: none;
+    transition: background .15s, border-color .15s, box-shadow .15s, color .15s;
+    white-space: nowrap;
+}
+
+/* inputは見えなくする */
+.dept-pill input {
+    appearance: none;
+    width: 0;
+    height: 0;
+    position: absolute;
+    opacity: 0;
+}
+
+/* チェックされたら色を反転（桜×紺トーン） */
+.dept-pill:has(input:checked) {
+    background: var(--sakura-100);
+    border-color: var(--sakura-300);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sakura-300) 30%, transparent);
+    color: var(--navy-800);
+    font-weight: 600;
+}
+
+/* ホバー */
+.dept-pill:hover {
+    border-color: var(--sakura-300);
+    background: var(--sakura-50);
+}
+
+/* ヘッダー行（全選択/解除ボタン置くなら） */
+.dept-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+.dept-toolbar .mini-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--sakura-300);
+    background: var(--white);
+    color: var(--navy-800);
+    cursor: pointer;
+}
+
+.dept-toolbar .mini-btn:hover {
+    background: var(--sakura-100);
+}
+
+/* レスポンシブ微調整 */
+@media (max-width: 640px) {
+    #dept-box {
+        max-height: 180px;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    }
+}
+map {
+    height: 60vh;
+    /* お好みで。固定なら 500px とかでもOK */
+    min-height: 420px;
+    /* 低い画面でも潰れないように */
+    width: 100%;
+    /* 見た目は任意 */
+    border-radius: 12px;
+    border: 1px solid rgba(236, 194, 214, .5);
+}
+
+/* ====== 診療科セクション全体 ====== */
+#dept-box {
+    background: linear-gradient(180deg, var(--sakura-50), var(--white));
+    border: 1px solid var(--sakura-200);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin: 20px 0;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px 16px;
+}
+
+/* ====== 診療科ピル（ラベル） ====== */
+.dept-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--sakura-200);
+    border-radius: 999px;
+    background: #fff;
+    cursor: pointer;
+    transition: all .2s ease;
+    box-shadow: 0 2px 4px rgba(233, 179, 191, 0.2);
+    font-weight: 600;
+    color: var(--navy-800);
+}
+
+/* ホバー時にうっすらピンク */
+.dept-pill:hover {
+    background: var(--sakura-50);
+    border-color: var(--sakura-300);
+}
+
+/* チェックボックス非表示 */
+.dept-pill input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--sakura-300);
+    border-radius: 4px;
+    position: relative;
+    cursor: pointer;
+}
+
+/* チェック状態 */
+.dept-pill input[type="checkbox"]:checked {
+    background-color: var(--sakura-300);
+    border-color: var(--sakura-300);
+}
+
+.dept-pill input[type="checkbox"]:checked::before {
+    content: "✔";
+    position: absolute;
+    top: 0;
+    left: 2px;
+    color: #fff;
+    font-size: 0.8em;
+}
+
+/* カテゴリ見出し */
+.dept-category {
+    grid-column: 1 / -1;
+    font-weight: 700;
+    color: var(--navy-800);
+    background: var(--sakura-100);
+    padding: 6px 10px;
+    border-radius: 10px;
+    margin-top: 12px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+/* スマホ対応 */
+@media (max-width: 640px) {
+    #dept-box {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 10px;
+    }
+
+    .dept-pill {
+        font-size: 0.9rem;
+    }
+}
+
+/* --- controls 行：シンプルに横並び、ラベルは折り返し禁止 --- */
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 14px;
+}
+
+.controls .label.nowrap {
+    white-space: nowrap;
+    /* ← 折り返し禁止 */
+    font-weight: 700;
+    color: var(--navy-800);
+}
+
+/* 「現在位置を取得する」は囲み無しのゴーストボタン */
+.btn.ghost {
+    background: transparent;
+    color: var(--navy-800);
+    border: 1px solid var(--navy-700);
+}
+
+.btn.ghost:hover {
+    background: var(--sakura-50);
+}
+
+/* --- 診療科ボタンのグリッド配置（縦横ビシッと） --- */
+#dept-box {
+    /* 囲み・影なしでフラット表示 */
+    margin: 10px 0 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    /* 均等割り */
+    gap: 10px 12px;
+    /* 近すぎず遠すぎず */
+}
+
+/* 個々の診療科トグルボタン（pill ではなく“揃うボタン”） */
+.dept-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--navy-800);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+.dept-btn:hover {
+    background: var(--sakura-50);
+    border-color: var(--sakura-300);
+}
+
+/* 選択中のスタイル（色が変わる） */
+.dept-btn.is-active {
+    background: var(--navy-700);
+    color: #fff;
+    border-color: var(--navy-700);
+    box-shadow: 0 4px 12px rgba(35, 48, 73, .18);
+}
+
+/* スマホは列幅を少し狭めにして密度UP */
+@media (max-width: 640px) {
+    #dept-box {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    }
+
+    .dept-btn {
+        min-height: 38px;
+        font-size: .95rem;
+    }
+}
+/* ====== 診療科ボタン（全て同じ大きさに揃える） ====== */
+#dept-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    /* 均等列 */
+    gap: 10px 12px;
+    margin: 16px 0 24px;
+}
+
+/* 全ボタン共通の見た目 */
+.dept-btn {
+    width: 100%;
+    height: 48px;
+    /* ← 全て同じ高さ */
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--navy-800);
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* ← テキスト中央揃え */
+    transition: background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+    user-select: none;
+}
+
+/* ホバー時（うっすら桜） */
+.dept-btn:hover {
+    background: var(--sakura-50);
+    border-color: var(--sakura-300);
+}
+
+/* 選択中（色反転） */
+.dept-btn.is-active {
+    background: var(--navy-700);
+    color: #fff;
+    border-color: var(--navy-700);
+    box-shadow: 0 4px 10px rgba(35, 48, 73, .18);
+}
+
+/* スマホでは列数を調整して詰める */
+@media (max-width: 640px) {
+    #dept-box {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 8px 10px;
+    }
+
+    .dept-btn {
+        height: 44px;
+        font-size: 0.9rem;
+    }
+}

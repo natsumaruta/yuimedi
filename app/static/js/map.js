@@ -18,21 +18,10 @@ let userMarker = null;                            // 現在地ピン
 let lastCenter = { lat: DEFAULT_LAT, lng: DEFAULT_LNG }; // 直近の中心（再検索に使う）
 
 
-// 複数選択の値を配列で取得
-function getSelectedDepts() {
-	// const options = Array.from(deptSelect.selectedOptions);
-	// return options.map(opt => opt.value).filter(v => v !== ""); // 空は除外
-	const options = Array.from(document.querySelectorAll(".dept-check:checked"));
-	return options.map(opt => opt.value).filter(v => v !== "");
-}
 
 // ====== 共通：施設取得＋描画（複数診療科対応） ======
 function loadFacilities(lat, lng, radiusKm = RADIUS_KM, kind = "", depts = []) {
 	facilityLayer.clearLayers();
-
-	// let url = `/api/simple/nearby?lat=${lat}&lng=${lng}&radius_km=${radiusKm}`;
-	// if (kind) url += `&kind=${encodeURIComponent(kind)}`;
-	// if (depts.length > 0) url += `&dept=${encodeURIComponent(depts.join(","))}`;
 
 	let url = `/api/simple/nearby?lat=${lat}&lng=${lng}&radius_km=${radiusKm}`;
 	if (kind) url += `&kind=${encodeURIComponent(kind)}`;
@@ -43,29 +32,43 @@ function loadFacilities(lat, lng, radiusKm = RADIUS_KM, kind = "", depts = []) {
 	console.log("fetch:", url); // デバッグ
 
 
-	fetch(url).then(res => {
-		if (!res.ok) throw new Error(`HTTP ${res.status}`);
-		return res.json();
-	}).then(data => {
-		data.forEach(d => {
-			if (d.lat != null && d.lng != null) {
-				const urlHtml = d.url
-					? `<a href="${d.url}" target="_blank" rel="noopener noreferrer">${new URL(d.url).hostname}</a><br>`
-					: "";
-				L.marker([d.lat, d.lng])
-					.bindPopup(`
-            <b>${d.name_kana || ""}${d.name ? `（${d.name}）` : ""}</b><br>
-            ${d.romaji ? `${d.romaji}<br>` : ""}
-            ${d.dept_name ? `【${d.dept_name}】<br>` : ""}
-            ${urlHtml}${d.addr || ""}
-          `)
-					.addTo(facilityLayer);
-			}
-		});
-	}).catch(err => {
-		console.error("施設データ取得エラー:", err);
-		alert("医療機関情報の取得に失敗しました");
-	});
+fetch(url).then(res => {
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}).then(data => {
+  data.forEach(d => {
+    if (d.lat == null || d.lng == null) return;
+
+    // URL: スキーム補完はサーバ側で済んでいる前提、念のためhostname抽出はtry/catchで
+    let urlHtml = "";
+    if (d.url) {
+      let host = d.url;
+      try { host = new URL(d.url).hostname; } catch { /* そのまま使う */ }
+      urlHtml = `<a href="${d.url}" target="_blank" rel="noopener noreferrer">${host}</a>`;
+    }
+
+    // 診療科: depts(配列) or dept_name(単一) のどちらでもOK
+    const deptText = Array.isArray(d.depts) && d.depts.length
+      ? `【${d.depts.join("・")}】`
+      : (d.dept_name ? `【${d.dept_name}】` : "");
+
+    // 行を配列で管理して <br> をきれいに
+    const lines = [
+      d.name_kana || d.name ? `<b>${d.name_kana || ""}${d.name ? `（${d.name}）` : ""}</b>` : "",
+      d.romaji || "",
+      deptText,
+      urlHtml,
+      d.addr || ""
+    ].filter(Boolean).join("<br>");
+
+    L.marker([d.lat, d.lng])
+      .bindPopup(lines, { maxWidth: 260 })
+      .addTo(facilityLayer);
+  });
+}).catch(err => {
+  console.error("施設データ取得エラー:", err);
+  alert("医療機関情報の取得に失敗しました");
+});
 }
 
 // ▼ 種別変更時
@@ -87,11 +90,7 @@ document.addEventListener("change", (e) => {
 		);
 	}
 });
-// // ▼ 診療科変更時
-// deptSelect?.addEventListener("change", () => {
-// 	const selectedDepts = getSelectedDepts();
-// 	loadFacilities(lastCenter.lat, lastCenter.lng, RADIUS_KM, kindSelect?.value || "", selectedDepts);
-// });
+
 
 // ====== ボタン：現在地取得 → ピン＋施設再描画 ======
 document.getElementById("btn").onclick = () => {
