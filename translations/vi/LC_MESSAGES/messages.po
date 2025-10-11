@@ -417,8 +417,8 @@ msgid "近くの薬局を探す"
 msgstr "Tìm nhà thuốc gần bạn"
 
 #: app/templates/symptom/summary.html:118
-msgid "地図"
-msgstr "Bản đồ"
+msgid "近くの医療機関/薬局を探す"
+msgstr "Tìm cơ sở y tế/nhà thuốc gần bạn"
 
 #~ msgid "施設データ取得エラー:"
 #~ msgstr "Lỗi lấy dữ liệu cơ sở:"

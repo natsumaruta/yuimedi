@@ -416,5 +416,5 @@ msgid "近くの薬局を探す"
 msgstr "Find nearby pharmacies"
 
 #: app/templates/symptom/summary.html:118
-msgid "地図"
-msgstr "Map"
+msgid "近くの医療機関/薬局を探す"
+msgstr "Find nearby medical facilities/pharmacies"

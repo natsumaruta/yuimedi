@@ -1,0 +1,399 @@
+{
+    "parts": {
+        "head_face": [
+            "head_front",
+            "head_back",
+            "temple_right",
+            "temple_left",
+            "face",
+            "ear_right",
+            "ear_left",
+            "eye_right",
+            "eye_left",
+            "nose",
+            "mouth",
+            "tooth",
+            "throat",
+            "neck"
+        ],
+        "chest_abdomen": [
+            "chest",
+            "upper_abdomen",
+            "lower_abdomen",
+            "flank_right",
+            "flank_left",
+            "waist",
+            "groin"
+        ],
+        "arm_hand": [
+            "shoulder",
+            "arm",
+            "hand",
+            "finger"
+        ],
+        "leg_foot": [
+            "hip_joint",
+            "thigh",
+            "knee",
+            "shin",
+            "ankle",
+            "toe"
+        ],
+        "back_waist": [
+            "back",
+            "waist",
+            "buttock"
+        ],
+        "genital_anus": [
+            "genital",
+            "anus"
+        ]
+    },
+    "labels": {
+        "head_front": {
+            "ja": "頭（前）",
+            "en": "Front of head",
+            "vi": "Trán",
+            "zh": "头（前部）"
+        },
+        "head_back": {
+            "ja": "頭（後ろ）",
+            "en": "Back of head",
+            "vi": "Gáy",
+            "zh": "头（后部）"
+        },
+        "temple_right": {
+            "ja": "右側頭部",
+            "en": "Right temple",
+            "vi": "Thái dương phải",
+            "zh": "右颞部"
+        },
+        "temple_left": {
+            "ja": "左側頭部",
+            "en": "Left temple",
+            "vi": "Thái dương trái",
+            "zh": "左颞部"
+        },
+        "face": {
+            "ja": "顔",
+            "en": "Face",
+            "vi": "Khuôn mặt",
+            "zh": "脸"
+        },
+        "ear_right": {
+            "ja": "右耳",
+            "en": "Right ear",
+            "vi": "Tai phải",
+            "zh": "右耳"
+        },
+        "ear_left": {
+            "ja": "左耳",
+            "en": "Left ear",
+            "vi": "Tai trái",
+            "zh": "左耳"
+        },
+        "eye_right": {
+            "ja": "右目",
+            "en": "Right eye",
+            "vi": "Mắt phải",
+            "zh": "右眼"
+        },
+        "eye_left": {
+            "ja": "左目",
+            "en": "Left eye",
+            "vi": "Mắt trái",
+            "zh": "左眼"
+        },
+        "nose": {
+            "ja": "鼻",
+            "en": "Nose",
+            "vi": "Mũi",
+            "zh": "鼻"
+        },
+        "mouth": {
+            "ja": "口",
+            "en": "Mouth",
+            "vi": "Miệng",
+            "zh": "口"
+        },
+        "tooth": {
+            "ja": "歯",
+            "en": "Tooth",
+            "vi": "Răng",
+            "zh": "牙齿"
+        },
+        "throat": {
+            "ja": "喉",
+            "en": "Throat",
+            "vi": "Họng",
+            "zh": "喉咙"
+        },
+        "neck": {
+            "ja": "首",
+            "en": "Neck",
+            "vi": "Cổ",
+            "zh": "颈部"
+        },
+        "chest": {
+            "ja": "胸",
+            "en": "Chest",
+            "vi": "Ngực",
+            "zh": "胸部"
+        },
+        "upper_abdomen": {
+            "ja": "上腹部",
+            "en": "Upper abdomen",
+            "vi": "Thượng vị",
+            "zh": "上腹部"
+        },
+        "lower_abdomen": {
+            "ja": "下腹部",
+            "en": "Lower abdomen",
+            "vi": "Hạ vị",
+            "zh": "下腹部"
+        },
+        "flank_right": {
+            "ja": "右脇腹",
+            "en": "Right flank",
+            "vi": "Hông phải",
+            "zh": "右腰部"
+        },
+        "flank_left": {
+            "ja": "左脇腹",
+            "en": "Left flank",
+            "vi": "Hông trái",
+            "zh": "左腰部"
+        },
+        "waist": {
+            "ja": "腰",
+            "en": "Waist",
+            "vi": "Eo/lưng",
+            "zh": "腰部"
+        },
+        "groin": {
+            "ja": "鼠径部",
+            "en": "Groin",
+            "vi": "Háng",
+            "zh": "腹股沟"
+        },
+        "shoulder": {
+            "ja": "肩",
+            "en": "Shoulder",
+            "vi": "Vai",
+            "zh": "肩膀"
+        },
+        "arm": {
+            "ja": "腕",
+            "en": "Arm",
+            "vi": "Cánh tay",
+            "zh": "手臂"
+        },
+        "hand": {
+            "ja": "手",
+            "en": "Hand",
+            "vi": "Bàn tay",
+            "zh": "手"
+        },
+        "finger": {
+            "ja": "指",
+            "en": "Finger",
+            "vi": "Ngón tay",
+            "zh": "手指"
+        },
+        "hip_joint": {
+            "ja": "股関節",
+            "en": "Hip joint",
+            "vi": "Khớp háng",
+            "zh": "髋关节"
+        },
+        "thigh": {
+            "ja": "膝上の足",
+            "en": "Thigh",
+            "vi": "Đùi",
+            "zh": "大腿"
+        },
+        "knee": {
+            "ja": "膝",
+            "en": "Knee",
+            "vi": "Đầu gối",
+            "zh": "膝盖"
+        },
+        "shin": {
+            "ja": "ヒザ下の足",
+            "en": "Shin",
+            "vi": "Cẳng chân",
+            "zh": "小腿"
+        },
+        "ankle": {
+            "ja": "足首",
+            "en": "Ankle",
+            "vi": "Mắt cá",
+            "zh": "脚踝"
+        },
+        "toe": {
+            "ja": "つま先",
+            "en": "Toe",
+            "vi": "Ngón chân",
+            "zh": "脚趾"
+        },
+        "back": {
+            "ja": "背中",
+            "en": "Back",
+            "vi": "Lưng",
+            "zh": "背部"
+        },
+        "buttock": {
+            "ja": "臀部",
+            "en": "Buttocks",
+            "vi": "Mông",
+            "zh": "臀部"
+        },
+        "genital": {
+            "ja": "性器",
+            "en": "Genital area",
+            "vi": "Bộ phận sinh dục",
+            "zh": "生殖器"
+        },
+        "anus": {
+            "ja": "肛門",
+            "en": "Anus",
+            "vi": "Hậu môn",
+            "zh": "肛门"
+        }
+    },
+    "symptoms_common": [
+        {
+            "value": "pain",
+            "i18n": {
+                "ja": "痛い",
+                "en": "Pain",
+                "vi": "Đau",
+                "zh": "疼痛"
+            }
+        },
+        {
+            "value": "itch",
+            "i18n": {
+                "ja": "かゆい",
+                "en": "Itching",
+                "vi": "Ngứa",
+                "zh": "瘙痒"
+            }
+        },
+        {
+            "value": "numbness",
+            "i18n": {
+                "ja": "しびれる",
+                "en": "Numbness",
+                "vi": "Tê",
+                "zh": "麻木"
+            }
+        },
+        {
+            "value": "swelling",
+            "i18n": {
+                "ja": "腫れている",
+                "en": "Swelling",
+                "vi": "Sưng",
+                "zh": "肿胀"
+            }
+        },
+        {
+            "value": "redness",
+            "i18n": {
+                "ja": "赤い・発赤",
+                "en": "Redness",
+                "vi": "Đỏ",
+                "zh": "发红"
+            }
+        },
+        {
+            "value": "heat",
+            "i18n": {
+                "ja": "熱っぽい・熱感",
+                "en": "Warmth/Heat",
+                "vi": "Nóng rát",
+                "zh": "发热感"
+            }
+        }
+    ],
+    "symptoms_by_part": {
+        "tooth": [
+            {
+                "value": "toothache",
+                "i18n": {
+                    "ja": "歯の痛み",
+                    "en": "Toothache",
+                    "vi": "Đau răng",
+                    "zh": "牙痛"
+                }
+            },
+            {
+                "value": "sensitive_to_cold",
+                "i18n": {
+                    "ja": "冷たい物でしみる",
+                    "en": "Sensitive to cold",
+                    "vi": "Buốt lạnh",
+                    "zh": "遇冷酸痛"
+                }
+            },
+            {
+                "value": "gum_swelling",
+                "i18n": {
+                    "ja": "歯ぐきが腫れている",
+                    "en": "Gum swelling",
+                    "vi": "Sưng nướu",
+                    "zh": "牙龈肿胀"
+                }
+            }
+        ],
+        "throat": [
+            {
+                "value": "sore_throat",
+                "i18n": {
+                    "ja": "喉の痛み",
+                    "en": "Sore throat",
+                    "vi": "Đau họng",
+                    "zh": "咽喉痛"
+                }
+            },
+            {
+                "value": "discomfort",
+                "i18n": {
+                    "ja": "違和感・異物感",
+                    "en": "Foreign body sensation",
+                    "vi": "Cảm giác vướng",
+                    "zh": "异物感"
+                }
+            },
+            {
+                "value": "hoarseness",
+                "i18n": {
+                    "ja": "声が出にくい・嗄れ",
+                    "en": "Hoarseness",
+                    "vi": "Khàn tiếng",
+                    "zh": "声音嘶哑"
+                }
+            },
+            {
+                "value": "cough",
+                "i18n": {
+                    "ja": "咳",
+                    "en": "Cough",
+                    "vi": "Ho",
+                    "zh": "咳嗽"
+                }
+            },
+            {
+                "value": "dyspnea",
+                "i18n": {
+                    "ja": "息苦しさ",
+                    "en": "Shortness of breath",
+                    "vi": "Khó thở",
+                    "zh": "气促"
+                }
+            }
+        ]
+        
+    }
+}

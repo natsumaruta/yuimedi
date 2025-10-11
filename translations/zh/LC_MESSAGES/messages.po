@@ -417,8 +417,8 @@ msgid "近くの薬局を探す"
 msgstr "搜索附近的药店"
 
 #: app/templates/symptom/summary.html:118
-msgid "地図"
-msgstr "地图"
+msgid "近くの医療機関/薬局を探す"
+msgstr "搜索附近的医疗机构/药店"
 
 #~ msgid "施設データ取得エラー:"
 #~ msgstr "设施数据获取错误："

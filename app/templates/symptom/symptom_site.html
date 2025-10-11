@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="{{ get_locale() }}">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ _('症状の部位を選択') }} | YuiMedi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .field {
+            margin: 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            background: #2b3a55;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="main">
+        <h2>{{ _('体のどこに症状がありますか？') }}</h2>
+
+        <form id="partForm">
+            <!-- 親カテゴリ -->
+            <div class="field">
+                <label for="mainPart">{{ _('大まかな部位を選んでください') }}</label>
+                <select id="mainPart" name="mainPart" required>
+                    <option value="">{{ _('選択してください') }}</option>
+                    <option value="head_face">{{ _('頭・顔・喉') }}</option>
+                    <option value="chest_abdomen">{{ _('胸・お腹まわり') }}</option>
+                    <option value="arm_hand">{{ _('肩・腕・手') }}</option>
+                    <option value="leg_foot">{{ _('脚・足') }}</option>
+                    <option value="back_waist">{{ _('背中・腰') }}</option>
+                    <option value="genital_anus">{{ _('性器・肛門') }}</option>
+                </select>
+            </div>
+
+            <!-- 子カテゴリ（動的に変わる） -->
+            <div class="field">
+                <label for="subPart">{{ _('より詳しい部位を選んでください') }}</label>
+                <select id="subPart" name="subPart" required>
+                    <option value="">{{ _('先に大まかな部位を選択してください') }}</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn">{{ _('次へ') }}</button>
+        </form>
+    </main>
+
+    <script>
+        // 親カテゴリごとのサブ部位リスト
+        const SUB_PARTS = {
+            head_face: [
+                { value: "head_front", label: "{{ _('頭（前）') }}" },
+                { value: "head_back", label: "{{ _('頭（後ろ）') }}" },
+                { value: "temple_right", label: "{{ _('右側頭部') }}" },
+                { value: "temple_left", label: "{{ _('左側頭部') }}" },
+                { value: "face", label: "{{ _('顔') }}" },
+                { value: "ear_right", label: "{{ _('右耳') }}" },
+                { value: "ear_left", label: "{{ _('左耳') }}" },
+                { value: "eye_right", label: "{{ _('右目') }}" },
+                { value: "eye_left", label: "{{ _('左目') }}" },
+                { value: "nose", label: "{{ _('鼻') }}" },
+                { value: "mouth", label: "{{ _('口') }}" },
+                { value: "tooth", label: "{{ _('歯') }}" },
+                { value: "throat", label: "{{ _('喉') }}" },
+                { value: "neck", label: "{{ _('首') }}" }
+            ],
+            chest_abdomen: [
+                { value: "chest", label: "{{ _('胸') }}" },
+                { value: "upper_abdomen", label: "{{ _('上腹部') }}" },
+                { value: "lower_abdomen", label: "{{ _('下腹部') }}" },
+                { value: "flank_right", label: "{{ _('右脇腹') }}" },
+                { value: "flank_left", label: "{{ _('左脇腹') }}" },
+                { value: "waist", label: "{{ _('腰') }}" },
+                { value: "groin", label: "{{ _('鼠径部') }}" }
+            ],
+            arm_hand: [
+                { value: "shoulder", label: "{{ _('肩') }}" },
+                { value: "arm", label: "{{ _('腕') }}" },
+                { value: "hand", label: "{{ _('手') }}" },
+                { value: "finger", label: "{{ _('指') }}" }
+            ],
+            leg_foot: [
+                { value: "hip_joint", label: "{{ _('股関節') }}" },
+                { value: "thigh", label: "{{ _('膝上の足') }}" },
+                { value: "knee", label: "{{ _('膝') }}" },
+                { value: "shin", label: "{{ _('ヒザ下の足') }}" },
+                { value: "ankle", label: "{{ _('足首') }}" },
+                { value: "toe", label: "{{ _('つま先') }}" }
+            ],
+            back_waist: [
+                { value: "back", label: "{{ _('背中') }}" },
+                { value: "waist", label: "{{ _('腰') }}" },
+                { value: "buttock", label: "{{ _('臀部') }}" }
+            ],
+            genital_anus: [
+                { value: "genital", label: "{{ _('性器') }}" },
+                { value: "anus", label: "{{ _('肛門') }}" }
+            ]
+        };
+
+        const mainPartSelect = document.getElementById("mainPart");
+        const subPartSelect = document.getElementById("subPart");
+
+        mainPartSelect.addEventListener("change", () => {
+            const selected = mainPartSelect.value;
+            subPartSelect.innerHTML = ""; // 一旦リセット
+
+            if (!selected || !SUB_PARTS[selected]) {
+                subPartSelect.innerHTML = `<option value="">{{ _('先に大まかな部位を選択してください') }}</option>`;
+                return;
+            }
+
+            // サブ部位を追加
+            SUB_PARTS[selected].forEach(p => {
+                const option = document.createElement("option");
+                option.value = p.value;
+                option.textContent = p.label;
+                subPartSelect.appendChild(option);
+            });
+        });
+    </script>
+</body>
+
+</html>

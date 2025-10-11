@@ -97,12 +97,10 @@
             </p>
 
             <div class="row">
-                <p><strong>{{ _('発症日時') }}</strong>：{{ data.onset or _('不明') }}</p>
-                <p><strong>{{ _('体温') }}</strong>：{{ data.temperature or _('未測定') }}</p>
-            </div>
-
+            <p><strong>{{ _('発症日時') }}</strong>：{{ view.pretty.onset or _('不明') }}</p>
+            <p><strong>{{ _('体温') }}</strong>：{{ view.pretty.temperature or _('未測定') }}</p>
             <p><strong>{{ _('補足') }}</strong><br>
-                {{ data.note or _('特記事項なし') }}
+                {{ view.pretty.note or _('特記事項なし') }}
             </p>
 
             {% if user.profile %}
@@ -113,9 +111,9 @@
             {% endif %}
         </div>
         <div class="actions" style="margin-top: 20px; display:flex; gap:12px; justify-content:center;">
-            <a class="btn" href="{{  url_for('facility.search_page', kind='hospital')  }}">{{ _('近くの病院を探す') }}</a>
-            <a class="btn btn-outline" href="{{ url_for('facility.search_page', kind='pharmacy')}}">{{ _('近くの薬局を探す') }}</a>
-            <a class="btn btn-outline" href="{{ url_for('map.map_page')}}">{{ _('地図') }}</a>
+            <!-- <a class="btn" href="{{  url_for('facility.search_page', kind='hospital')  }}">{{ _('近くの病院を探す') }}</a>
+            <a class="btn btn-outline" href="{{ url_for('facility.search_page', kind='pharmacy')}}">{{ _('近くの薬局を探す') }}</a> -->
+            <a class="btn btn" href="{{ url_for('map.map_page')}}">{{ _('近くの医療機関/薬局を探す') }}</a>
         </div>
     </div>
 </body>
