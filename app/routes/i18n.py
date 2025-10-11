@@ -1,31 +1,36 @@
-from flask import Blueprint, session, request, jsonify, url_for, current_app, redirect
-import json
-import os
+# app/routes/i18n.py
+from flask import Blueprint, request, jsonify, current_app, session, redirect, url_for
+from flask_babel import get_locale
+import json, os
 
-i18n_bp = Blueprint("i18n", __name__)
-
-
-# ロケール取得関数（デコレータではなく通常の関数）
-def get_locale():
-    # 優先順位: セッション > URLパラメータ > デフォルト
-    return session.get("lang") or request.args.get("lang") or "ja"
+i18n_bp = Blueprint("i18n", __name__, url_prefix="/i18n")
 
 
-# 医療用語辞書を読み込み
-locales_path = os.path.join(os.path.dirname(__file__), "..", "static", "locales", "medical_terms.json")
-
-with open(locales_path, "r", encoding="utf-8") as f:
-    MEDICAL_TERMS = json.load(f)
-
-
-# 辞書から医療用語を返すAPI（例）
-@i18n_bp.route("/term/<key>")
-def get_term(key):
-    lang = get_locale()
-    return jsonify({"key": key, "value": MEDICAL_TERMS.get(lang, {}).get(key, key)})
+def _load_json(rel_path: str):
+    base = current_app.root_path  # app/ を指す
+    path = os.path.join(base, "static", "locales", rel_path)
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
 
 
-# 言語切り替え
+@i18n_bp.get("/departments")
+def get_departments():
+    # 1) 言語の決定（?lang=xx があれば優先、なければ Babel の現在ロケール）
+    lang = request.args.get("lang") or str(get_locale() or "ja")
+
+    # 2) JSON 読み込み（形式: {"ja": {...}, "en": {...}, ...}）
+    data = _load_json("dept_labels.json")
+
+    # 3) フォールバック（指定言語が無ければ ja → en の順に）
+    labels = data.get(lang) or data.get("ja") or data.get("en") or {}
+
+    # 4) 念のため、コード順を固定した配列も返す（UIで並び替えたい時に使える）
+    ordered = [{"code": k, "label": v} for k, v in labels.items()]
+
+    return jsonify({"lang": lang, "items": ordered})
+
+
+# 言語切り替えルートを追加
 @i18n_bp.route("/set_lang", methods=["GET", "POST"])
 def set_lang():
     """

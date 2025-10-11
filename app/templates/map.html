@@ -39,6 +39,10 @@
 
 
     <script>
+        // 現在の言語を取得
+        const currentLang = "{{ session.lang or 'ja' }}";
+        
+
         // JSON を読んで診療科ボタンを描画
         fetch("{{ url_for('static', filename='locales/dept_labels.json') }}")
             .then(res => res.json())
@@ -51,8 +55,12 @@
                     btn.type = "button";
                     btn.className = "dept-btn";
                     btn.setAttribute("aria-pressed", "false");
-                    btn.dataset.value = jp;   // 送信用の値
-                    btn.textContent = jp;     // 表示（日本語）。言語切替したければここで差し替え
+                    btn.dataset.value = jp;   // 送信用の値（日本語キー）
+
+                    // 現在の言語に応じて表示テキストを決定
+                    const displayText = data[jp][currentLang] || jp;
+                    btn.textContent = displayText;
+
                     frag.appendChild(btn);
                 });
 
@@ -119,6 +127,18 @@
                 { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
             );
         };
+
+        // 言語切り替え時の診療科ボタン再描画
+        function redrawDeptButtons() {
+            const currentLang = "{{ get_locale() }}";
+            const buttons = document.querySelectorAll("#dept-box .dept-btn");
+
+            buttons.forEach(btn => {
+                const jpKey = btn.dataset.value;
+                // 翻訳データを取得して表示テキストを更新
+                // （この部分は実装方法によって異なります）
+            });
+        }
     </script>
 
     <!-- 地図を表示するためのdiv -->
