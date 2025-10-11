@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- 1. Leaflet の標準スタイル -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- 2. あなたのカスタムスタイル -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='leaflet.css') }}">
+</head>
+<style>
+    /* 一時確認用。地図ボックスの高さが0だと絶対に表示されません */
+    #map {
+        height: 60vh;
+        width: 100%;
+        outline: 2px dashed #999;
+    }
+</style>
+
+<body>
+
+    <div class="center">
+        <div class="btn-margin">
+            <button id="btn" class="btn btn-outline-primary btn-lg">
+                現在位置を取得する
+            </button>
+        </div>
+        <div class="txt-margin">
+            <p>緯度：<span id="latitude">???</span><span>度</span></p>
+            <p>経度：<span id="longitude">???</span><span>度</span></p>
+        </div>
+    </div>
+    <!-- 位置取得ボタンの近くに追加 -->
+    <label for="kind">表示する種別：</label>
+    <!-- 種別フィルタを使うなら（任意） -->
+    <select id="kind">
+        <option value="">すべて</option>
+        <option value="hospital">病院</option>
+        <option value="clinic">診療所</option>
+        <option value="dental">歯科</option>
+        <option value="pharmacy">薬局</option>
+    </select>
+    <!-- <select id="dept" multiple size="6">
+        <option value="">診療科（すべて）</option>
+    </select> -->
+    <div id="dept-box"></div>
+
+    <script>
+        fetch("{{ url_for('static', filename='locales/dept_labels.json') }}")
+            .then(res => res.json())
+            .then(data => {
+                const box = document.getElementById("dept-box");
+                Object.entries(data).forEach(([jp, info]) => {
+                    const id = `dept_${jp}`;
+                    box.insertAdjacentHTML("beforeend", `
+            <label style="display:inline-block; margin-right:10px;">
+            <input type="checkbox" class="dept-check" value="${jp}" id="${id}">
+            ${jp}
+            </label>
+        `);
+                });
+            })
+            .catch(err => console.error("診療科リストの読み込みに失敗:", err));
+
+        function getSelectedDepts() {
+            return Array.from(document.querySelectorAll(".dept-check:checked"))
+                .map(el => el.value);
+        }
+    </script>
+
+    <!-- 地図を表示するためのdiv -->
+    <div id="map"></div>
+
+
+    <!-- Leaflet のスクリプト（必ず body 内の最後で読み込む） -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!--JavaScriptのリンク-->
+    <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+</body>
+
+</html>

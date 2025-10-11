@@ -1,89 +1,136 @@
-# 必要なモジュールをインポート
-from flask import Blueprint, request, jsonify  # FlaskのBlueprint（ルート分割）と、HTTPリクエスト処理用ツール
-from datetime import datetime  # 現在時刻の取得に使う
-import sqlite3  # SQLiteデータベースに接続するための標準モジュール
+# app/routes/facility_api.py
+from flask import Blueprint, request, jsonify
+from datetime import datetime
+from zoneinfo import ZoneInfo  # ← 追加（Py3.9+）
+import sqlite3, math
 
-# Blueprint（ルートのまとまり）を定義
-# url_prefix="/api/facility" → すべてのAPIルートの先頭に /api/facility がつく
-api_bp = Blueprint("facility_api", __name__, url_prefix="/api/facility")
+facility_api = Blueprint("facility_api", __name__, url_prefix="/api/facility")
 
-# 曜日マッピング（0=月曜, 6=日曜）
 WDMAP = {0: "月", 1: "火", 2: "水", 3: "木", 4: "金", 5: "土", 6: "日"}
 
 
-# --- 関数：今開いている施設かどうかを判定 ---
-def open_now_row(row, dt):
-    """
-    row: DBの1行（診療時間データ）
-    dt: 現在の日時オブジェクト（datetime.now() で取得）
+def _norm_empty(v: str | None):
+    """空文字は None 扱いに正規化（クエリ条件の落とし穴対策）"""
+    if v is None:
+        return None
+    v = v.strip()
+    return v if v else None
 
-    → 現在の時刻が診療時間内なら True、そうでなければ False を返す
-    """
-    wd = WDMAP[dt.weekday()]  # 今日の曜日を「月」「火」などの文字に変換
-    start = row["start"]  # 診療開始時刻（例: "09:00"）
-    end = row["end"]  # 診療終了時刻（例: "17:00"）
-    weekday = row["weekday"]  # データベース上の曜日を取得
 
-    # 今日の曜日と一致するデータのみ対象
+def open_now_row(row, dt: datetime):
+    wd = WDMAP[dt.weekday()]
+    start = row.get("start")
+    end = row.get("end")
+    weekday = row.get("weekday")
+
     if wd != weekday:
         return False
-
-    if not start or not end:  # データが欠けていた場合はFalse（診療していない扱い）
+    if not start or not end:
         return False
 
-    t = dt.strftime("%H:%M")  # 現在時刻を "09:30" のような文字列に変換
-
-    # "24:00" のような終わり方をしていた場合、「23:59」に置き換える（比較できるようにする）
+    t = dt.strftime("%H:%M")
     end_fix = "23:59" if end == "24:00" else end
-
-    # 現在時刻が診療時間の範囲内ならTrue
+    # ※ 夜またぎ(例: 22:00-02:00)は対象外の仕様
     return start <= t <= end_fix
 
 
-# --- エンドポイント: /api/facility/search ---
-@api_bp.route("/search")
+def haversine_km(lat1, lon1, lat2, lon2):
+    R = 6371.0
+    to_rad = math.radians
+    dlat = to_rad(lat2 - lat1)
+    dlon = to_rad(lon2 - lon1)
+    a = math.sin(dlat / 2) ** 2 + math.cos(to_rad(lat1)) * math.cos(to_rad(lat2)) * math.sin(dlon / 2) ** 2
+    return 2 * R * math.asin(math.sqrt(a))
+
+
+# ── 既存: 診療科・種別・いま開いてるか（距離なし）
+@facility_api.route("/search")
 def search():
-    """
-    施設検索API
-    クエリパラメータ:
-        dept=診療科名（例: 内科）
-        kind=施設種別（hospital または clinic）
-    戻り値:
-        現在診療中の施設の情報をJSON形式で返す
-    """
-    dept = request.args.get("dept")  # URLパラメータ ?dept=内科 を取得
-    kind = request.args.get("kind")  # URLパラメータ ?kind=hospital などを取得
-    now = datetime.now()  # 現在の時刻を取得（診療中か判定するため）
+    dept = _norm_empty(request.args.get("dept"))
+    kind = _norm_empty(request.args.get("kind"))
+    now = datetime.now(ZoneInfo("Asia/Tokyo"))  # ← タイムゾーン明示
 
-    # SQLiteデータベースを開く
-    con = sqlite3.connect("db.sqlite")
-    con.row_factory = sqlite3.Row  # 結果を辞書のように扱えるようにする（r["name"]など）
+    with sqlite3.connect("db.sqlite") as con:
+        con.row_factory = sqlite3.Row
+        cur = con.execute(
+            """
+            SELECT f.id, f.kind, f.name, f.addr, f.tel, f.lat, f.lng,
+                   h.dept_name, h.weekday, h.start, h.end
+            FROM facilities f
+            JOIN dept_hours h ON f.id = h.facility_id
+            WHERE (? IS NULL OR f.kind = ?)
+              AND (? IS NULL OR h.dept_name = ?)
+            """,
+            (kind, kind, dept, dept),
+        )
+        out = []
+        for r in cur.fetchall():
+            row = dict(r)
+            if open_now_row(row, now):
+                out.append(row)
+        return jsonify(out)
 
-    # SQLを実行（JOINで2つのテーブルを結合）
-    # facilities：施設の基本情報
-    # dept_hours：診療科ごとの曜日・時間データ
-    # kindやdeptの値が指定されていれば絞り込みを行う
-    cur = con.execute(
-        """
-        SELECT f.id, f.kind, f.name, f.addr, f.tel, f.lat, f.lng,
-                h.dept_name, h.weekday, h.start, h.end
-        FROM facilities f
-        JOIN dept_hours h ON f.id = h.facility_id
-        WHERE (? IS NULL OR f.kind = ?)
-        AND (? IS NULL OR h.dept_name = ?)
-    """,
-        (kind, kind, dept, dept),  # SQL内の「?」に値を埋め込む
-    )
 
-    out = []  # 結果を入れるリスト
+# ── 新規: 近隣検索 + 任意で診療科/営業中
+@facility_api.route("/nearby")
+def nearby():
+    try:
+        lat = float(request.args["lat"])
+        lng = float(request.args["lng"])
+    except (KeyError, ValueError):
+        return jsonify({"error": "lat,lng は必須です"}), 400
 
-    # 1件ずつ取り出して処理
-    for r in cur.fetchall():
-        row = dict(r)  # Rowオブジェクト → 辞書型に変換
-        if open_now_row(row, now):  # 現在の時間に営業しているか判定
-            out.append(row)
+    radius_km = float(request.args.get("radius_km", 5))
+    kind = _norm_empty(request.args.get("kind"))
+    dept = _norm_empty(request.args.get("dept"))
+    open_now = request.args.get("open_now") == "1"
 
-    con.close()  # DBを閉じる
+    # まずはバウンディングボックスで粗く絞る（高速化）
+    dlat = radius_km / 111.0
+    dlng = radius_km / (111.0 * max(0.1, math.cos(math.radians(lat))))
+    lat_min, lat_max = lat - dlat, lat + dlat
+    lng_min, lng_max = lng - dlng, lng + dlng
 
-    # JSONとして返す
-    return jsonify(out)
+    with sqlite3.connect("db.sqlite") as con:
+        con.row_factory = sqlite3.Row
+        cur = con.cursor()
+
+        if dept:
+            sql = """
+            SELECT f.id, f.kind, f.name, f.addr, f.tel, f.lat, f.lng,
+                   h.dept_name, h.weekday, h.start, h.end
+            FROM facilities f
+            JOIN dept_hours h ON h.facility_id = f.id
+            WHERE f.lat BETWEEN ? AND ? AND f.lng BETWEEN ? AND ?
+              AND (? IS NULL OR f.kind = ?)
+              AND h.dept_name = ?
+            """
+            params = (lat_min, lat_max, lng_min, lng_max, kind, kind, dept)
+        else:
+            sql = """
+            SELECT f.id, f.kind, f.name, f.addr, f.tel, f.lat, f.lng,
+                   NULL AS dept_name, NULL AS weekday, NULL AS start, NULL AS end
+            FROM facilities f
+            WHERE f.lat BETWEEN ? AND ? AND f.lng BETWEEN ? AND ?
+              AND (? IS NULL OR f.kind = ?)
+            """
+            params = (lat_min, lat_max, lng_min, lng_max, kind, kind)
+
+        rows = [dict(r) for r in cur.execute(sql, params).fetchall()]
+
+    now = datetime.now(ZoneInfo("Asia/Tokyo"))  # ← タイムゾーン明示
+    results = []
+    for r in rows:
+        if r["lat"] is None or r["lng"] is None:
+            continue
+        dist = haversine_km(lat, lng, float(r["lat"]), float(r["lng"]))
+        if dist > radius_km:
+            continue
+        if open_now and dept:
+            if not open_now_row(r, now):
+                continue
+        r["distance_km"] = round(dist, 2)
+        results.append(r)
+
+    results.sort(key=lambda x: x["distance_km"])
+    return jsonify(results[:100])  # 念のため上位100件まで

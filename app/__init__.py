@@ -4,12 +4,11 @@
 LoginManagerをインポートして初期化
 Babelの初期化:PythonのFlaskで多言語対応(i18n, l10n)をするためのライブラリ
 """
-
+import os
 from flask import Flask, render_template, redirect, url_for, session, request
 from flask_login import LoginManager
 from flask_babel import Babel, get_locale as get_babel_locale
 from app.config import User
-import os
 
 babel = Babel()
 
@@ -58,11 +57,19 @@ def create_app():
     from app.routes.i18n import i18n_bp
     from app.routes.onboarding import onboarding_bp
     from app.routes.symptom import symptom_bp
+    from app.routes.facility_api import facility_api
+    from app.routes.facility_web import facility_web
+    from app.routes.map import map_bp
+    from app.routes.facility_api_simple import facility_api_simple
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(i18n_bp)
     app.register_blueprint(onboarding_bp)
     app.register_blueprint(symptom_bp)
+    app.register_blueprint(facility_api)
+    app.register_blueprint(facility_web)
+    app.register_blueprint(map_bp)
+    app.register_blueprint(facility_api_simple)
 
     # トップページルート
     @app.route("/")

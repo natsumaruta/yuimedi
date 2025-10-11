@@ -112,6 +112,11 @@
             <p><strong>{{ _('住所（市町村）') }}</strong>：{{ user.profile.municipality or '' }}</p>
             {% endif %}
         </div>
+        <div class="actions" style="margin-top: 20px; display:flex; gap:12px; justify-content:center;">
+            <a class="btn" href="{{  url_for('facility.search_page', kind='hospital')  }}">{{ _('近くの病院を探す') }}</a>
+            <a class="btn btn-outline" href="{{ url_for('facility.search_page', kind='pharmacy')}}">{{ _('近くの薬局を探す') }}</a>
+            <a class="btn btn-outline" href="{{ url_for('map.map_page')}}">{{ _('地図') }}</a>
+        </div>
     </div>
 </body>
 

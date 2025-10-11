@@ -12,7 +12,8 @@ def get_locale():
 
 
 # 医療用語辞書を読み込み
-locales_path = os.path.join(os.path.dirname(__file__), "..", "locales", "medical_terms.json")
+locales_path = os.path.join(os.path.dirname(__file__), "..", "static", "locales", "medical_terms.json")
+
 with open(locales_path, "r", encoding="utf-8") as f:
     MEDICAL_TERMS = json.load(f)
 

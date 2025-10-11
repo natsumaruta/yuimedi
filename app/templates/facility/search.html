@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="{{ get_locale() }}">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ _('医療機関検索') }} | YuiMedi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .fieldset {
+            display: grid;
+            gap: 14px;
+            grid-template-columns: 1fr 1fr;
+            align-items: end;
+            margin: 16px 0
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        .field label {
+            font-weight: 600
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .btn {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #2b3a55;
+            background: #2b3a55;
+            color: #fff;
+            text-decoration: none
+        }
+
+        .btn[disabled] {
+            opacity: .6;
+            cursor: not-allowed
+        }
+
+        .btn-outline {
+            background: #fff;
+            color: #2b3a55
+        }
+
+        .muted {
+            color: #6b7280
+        }
+
+        .danger {
+            color: #b91c1c
+        }
+
+        .hide {
+            display: none
+        }
+
+        .card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px;
+            margin: 8px 0;
+            background: #fff
+        }
+
+        .small {
+            font-size: .9rem;
+            color: #6b7280
+        }
+
+        details {
+            margin-top: 6px
+        }
+
+        @media (max-width:720px) {
+            .fieldset {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <header class="header">
+            <h1 class="logo"><a href="{{ url_for('index') }}">YuiMedi</a></h1>
+        </header>
+
+        <main class="main">
+            <h2>{{ _('医療機関を探す') }}</h2>
+
+            <div class="fieldset">
+                <div class="field">
+                    <label for="kind">{{ _('種別') }}</label>
+                    <select id="kind">
+                        <option value="hospital" {{ 'selected' if init.kind=='hospital' else '' }}>{{ _('病院') }}
+                        </option>
+                        <option value="clinic" {{ 'selected' if init.kind=='clinic' else '' }}>{{ _('診療所') }}</option>
+                        <option value="pharmacy" {{ 'selected' if init.kind=='pharmacy' else '' }}>{{ _('薬局（後日対応）') }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="radius">{{ _('半径 (km)') }}</label>
+                    <select id="radius"></select>
+                    <div class="small muted">{{ _('人里から離れた地域でも探せます（最大150km）') }}</div>
+                </div>
+
+                <div class="field" style="grid-column:1 / -1">
+                    <div class="row">
+                        <input id="addr" class="input" style="flex:1" placeholder="{{ _('例: 新宿駅 / 東京都渋谷区') }}">
+                        <button id="btnAddr" class="btn" type="button">{{ _('住所から位置を設定') }}</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="dept">{{ _('診療科') }}</label>
+                    <select id="dept">
+                        <option value="">{{ _('指定なし') }}</option>
+                        {% for d in DEPTS %}
+                        <option value="{{ d }}" {{ 'selected' if init.dept==d else '' }}>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>
+                        <input type="checkbox" id="openNow" value="1" {{ 'checked' if init.open_now=='1' else '' }}>
+                        {{ _('今診療中のみ') }}
+                    </label>
+                    <div class="small muted">{{ _('※「今診療中」は診療科指定時に有効です') }}</div>
+                </div>
+
+                <div class="field" style="grid-column:1 / -1">
+                    <div class="row">
+                        <button id="btnGeo" class="btn" type="button">{{ _('現在地を取得') }}</button>
+                        <button id="btnSearch" class="btn" type="button" disabled>{{ _('検索する') }}</button>
+                        <a class="btn btn-outline" href="{{ url_for('symptom.summary') }}">{{ _('問診にもどる') }}</a>
+                    </div>
+                    <div class="small muted" id="locText">{{ _('位置情報が未設定です') }}</div>
+
+                    <details>
+                        <summary class="small">{{ _('詳細設定を表示（緯度・経度）') }}</summary>
+                        <div class="row" style="margin-top:8px">
+                            <div class="field">
+                                <label>Lat</label>
+                                <input id="lat" type="number" step="0.000001" placeholder="35.68">
+                            </div>
+                            <div class="field">
+                                <label>Lng</label>
+                                <input id="lng" type="number" step="0.000001" placeholder="139.76">
+                            </div>
+                        </div>
+                    </details>
+
+                    <span id="err" class="danger hide"></span>
+                </div>
+            </div>
+
+            <div id="result"></div>
+        </main>
+    </div>
+
+    <!-- i18n文字列をJSにまとめて渡す -->
+    <script>
+        const I18N = {
+            map: "{{ _('地図で見る') }}",
+            call: "{{ _('電話する') }}",
+            searching: "{{ _('検索中…') }}",
+            nohit: "{{ _('該当がありませんでした') }}",
+            locUnset: "{{ _('位置情報が未設定です') }}",
+            needAddr: "{{ _('住所や駅名を入力してください') }}",
+            notFound: "{{ _('該当が見つかりませんでした') }}",
+            geoDenied: "{{ _('位置情報の許可がブロックされています。アドレスバーの位置情報アイコンから「許可」にしてください。') }}",
+            geoUnavailable: "{{ _('位置情報サービスにアクセスできません（Wi-Fi/位置情報を再度オンに）。') }}",
+            geoTimeout: "{{ _('位置情報の取得がタイムアウトしました。屋外で再試行するか、詳細設定から手入力してください。') }}",
+            geoFail: "{{ _('位置情報が取得できませんでした。') }}"
+        };
+    </script>
+
+    <script>
+        const $ = s => document.querySelector(s);
+        const result = $('#result');
+        const err = $('#err');
+        const locText = $('#locText');
+        const btnSearch = $('#btnSearch');
+
+        // 半径: 5〜150km を5km刻みで
+        (function initRadius() {
+            const sel = $('#radius');
+            const initVal = parseInt("{{ init.radius_km }}") || 5;
+            for (let km = 5; km <= 150; km += 5) {
+                const opt = document.createElement('option');
+                opt.value = km; opt.textContent = km;
+                if (km === initVal) opt.selected = true;
+                sel.appendChild(opt);
+            }
+        })();
+
+        function enableSearchIfReady() {
+            const lat = $('#lat').value.trim();
+            const lng = $('#lng').value.trim();
+            btnSearch.disabled = !(lat && lng);
+        }
+
+        function setLatLng(lat, lng) {
+            $('#lat').value = (+lat).toFixed(6);
+            $('#lng').value = (+lng).toFixed(6);
+            enableSearchIfReady();
+            locText.textContent = `Lat ${$('#lat').value}, Lng ${$('#lng').value}`;
+            locText.classList.remove('muted');
+        }
+
+        function buildUrl() {
+            const lat = $('#lat').value.trim();
+            const lng = $('#lng').value.trim();
+            const radius = $('#radius').value || 5;
+            const kind = $('#kind').value;
+            const dept = $('#dept').value.trim();
+            const openNow = $('#openNow').checked ? '1' : '0';
+
+            if (!lat || !lng) throw new Error(I18N.locUnset);
+            const p = new URLSearchParams({ lat, lng, radius_km: radius, kind });
+            if (dept) p.set('dept', dept);
+            if (openNow === '1') p.set('open_now', '1');
+            return `/api/facility/nearby?${p.toString()}`;
+        }
+
+        function card(item) {
+            const gmap = `https://www.google.com/maps?q=${encodeURIComponent(item.name || '')}@${item.lat},${item.lng}`;
+            const tel = item.tel ? `<div class="small">📞 ${item.tel}</div>` : '';
+            const dept = item.dept_name ? `<div class="small">🩺 ${item.dept_name}</div>` : '';
+            return `
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <div style="font-weight:700">${item.name || '(名称不明)'}</div>
+            <div class="small">${(item.distance_km ?? '?')} km</div>
+          </div>
+          <div class="small">${item.addr || ''}</div>
+          ${tel}${dept}
+          <div class="row" style="margin-top:8px">
+            <a class="btn btn-outline" target="_blank" href="${gmap}">${I18N.map}</a>
+            ${item.tel ? `<a class="btn" href="tel:${item.tel}">${I18N.call}</a>` : ''}
+          </div>
+        </div>`;
+        }
+
+        async function doSearch() {
+            err.classList.add('hide'); err.textContent = '';
+            result.textContent = I18N.searching;
+            try {
+                const url = buildUrl();
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(await res.text());
+                const data = await res.json();
+                result.innerHTML = data.length ? data.map(card).join('') : `<div class="muted">${I18N.nohit}</div>`;
+            } catch (e) {
+                err.textContent = e.message || 'Error';
+                err.classList.remove('hide');
+                result.innerHTML = '';
+            }
+        }
+
+        btnSearch.onclick = doSearch;
+
+        function showGeoError(error) {
+            let msg = I18N.geoFail;
+            if (error && 'code' in error) {
+                switch (error.code) {
+                    case error.PERMISSION_DENIED: msg = I18N.geoDenied; break;
+                    case error.POSITION_UNAVAILABLE: msg = I18N.geoUnavailable; break;
+                    case error.TIMEOUT: msg = I18N.geoTimeout; break;
+                }
+            }
+            err.textContent = msg;
+            err.classList.remove('hide');
+        }
+
+        // 位置情報取得
+        $('#btnGeo').onclick = async () => {
+            if (!navigator.geolocation) { alert('Geolocation not supported'); return; }
+            // 可能なら事前の権限状態チェック
+            if (navigator.permissions?.query) {
+                try {
+                    const st = await navigator.permissions.query({ name: 'geolocation' });
+                    if (st.state === 'denied') { showGeoError({ code: 1 }); return; }
+                } catch (_) { }
+            }
+            navigator.geolocation.getCurrentPosition(
+                pos => setLatLng(pos.coords.latitude, pos.coords.longitude),
+                showGeoError,
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 60 * 1000 }
+            );
+        };
+
+        // 住所→緯度経度（Nominatim; 1秒間隔）
+        let lastGeoAt = 0;
+        async function geocodeAddr(q) {
+            const now = Date.now();
+            if (now - lastGeoAt < 1100) await new Promise(r => setTimeout(r, 1100));
+            lastGeoAt = now;
+            const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`;
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (res.status === 429) throw new Error('アクセスが多すぎます。少し待って再試行してください。');
+            if (!res.ok) throw new Error('geocoding failed');
+            return res.json();
+        }
+
+        $('#btnAddr').onclick = async () => {
+            const q = $('#addr').value.trim();
+            if (!q) return alert(I18N.needAddr);
+            try {
+                const data = await geocodeAddr(q);
+                if (!data.length) { alert(I18N.notFound); return; }
+                setLatLng(data[0].lat, data[0].lon);
+            } catch (e) {
+                alert(e.message || '{{ _("位置の取得に失敗しました") }}');
+                console.error(e);
+            }
+        };
+
+        // 手入力でもボタンONになるように
+        $('#lat').addEventListener('input', enableSearchIfReady);
+        $('#lng').addEventListener('input', enableSearchIfReady);
+
+        // デバッグ用（コンソールで window.__setTestTokyo()）
+        window.__setTestTokyo = () => setLatLng(35.690921, 139.700257);
+    </script>
+</body>
+
+</html>

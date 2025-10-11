@@ -1,11 +1,15 @@
 # settings.py
 import os
-from pathlib import Path
+from pathlib import Path  # ファイルパス操作を便利にする
 from dotenv import load_dotenv
 
 load_dotenv()  # .env から読み込み（任意）
 
-BASE_DIR = Path(__file__).resolve().parent
+# utilsが置かれているディレクトリからappディレクトリまでをプロジェクトおベースフォルダと認識
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+# DATA_DIR という環境変数が .env に設定されていればそれを使う。
+# 設定されていなければ、デフォルトで BASE_DIR/data を使う。
 DATA_DIR = Path(os.getenv("DATA_DIR", BASE_DIR / "data"))
 
 # 最新ファイルの自動検出に使う接頭辞
@@ -20,4 +24,5 @@ PREFIX = {
     "pharmacy": "05_pharmacy",
 }
 
+# 読み込み時に使う**文字コードの候補リスト**
 ENCODINGS = ["utf-8-sig", "cp932", "utf-8"]
