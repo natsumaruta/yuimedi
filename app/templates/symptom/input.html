@@ -7,6 +7,37 @@
     <title>{{ _('症状入力') }} | YuiMedi</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <style>
+        .step {
+            display: none;
+            margin: 20px 0;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .step-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            margin: 0 8px;
+        }
+
+        .step-dot.active {
+            background: #2b3a55;
+        }
+
+        .step-dot.completed {
+            background: #10b981;
+        }
+
         .chip-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -23,7 +54,8 @@
             border-radius: 999px;
             background: #fff;
             cursor: pointer;
-            font-weight: 600
+            font-weight: 600;
+            transition: all 0.2s;
         }
 
         .chip input {
@@ -40,20 +72,60 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            margin: 10px 0
+            margin: 15px 0;
+        }
+
+        .field-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
         }
 
         .input,
-        .textarea {
+        .textarea,
+        .select {
             padding: 12px 14px;
             border: 1px solid #e5e7eb;
-            border-radius: 10px
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .severity-scale {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 10px;
+        }
+
+        .severity-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .severity-number:hover,
+        .severity-number.selected {
+            background: #2b3a55;
+            color: white;
+            border-color: #2b3a55;
         }
 
         .actions {
             display: flex;
             gap: 10px;
-            margin-top: 14px
+            margin-top: 20px;
+            justify-content: space-between;
         }
 
         .btn {
@@ -62,17 +134,62 @@
             border: 1px solid #2b3a55;
             background: #2b3a55;
             color: #fff;
-            text-decoration: none
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 16px;
         }
 
         .btn-outline {
             background: #fff;
-            color: #2b3a55
+            color: #2b3a55;
+        }
+
+        .btn:disabled {
+            background: #9ca3af;
+            border-color: #9ca3af;
+            cursor: not-allowed;
         }
 
         .hint {
             font-size: .9rem;
-            color: #6b7280
+            color: #6b7280;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0 10px 0;
+            color: #2b3a55;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .checkbox-item:hover {
+            background: #f3f4f6;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 8px;
+        }
+
+        .checkbox-item.checked {
+            background: #dbeafe;
+            border-color: #3b82f6;
         }
     </style>
 </head>
@@ -84,55 +201,412 @@
         </header>
 
         <main class="main">
-            <h2>{{ _('体調・症状を選んでください') }}</h2>
+            <h2>{{ _('症状を詳しく教えてください') }}</h2>
+
+            <!-- ステップインジケーター -->
+            <div class="step-indicator">
+                <div class="step-dot active" data-step="1"></div>
+                <div class="step-dot" data-step="2"></div>
+                <div class="step-dot" data-step="3"></div>
+                <div class="step-dot" data-step="4"></div>
+                <div class="step-dot" data-step="5"></div>
+            </div>
 
             <form method="post" id="symptom-form">
-                <!-- 症状マルチセレクト -->
-                <div class="chip-grid" id="chipGrid">
-                    {% for key, label in SYMPTOMS %}
-                    <label class="chip">
-                        <input type="checkbox" name="symptoms" value="{{ key }}">
-                        <span>{{ label }}</span>
-                    </label>
-                    {% endfor %}
+                <!-- ステップ1: 基本症状選択 -->
+                <div class="step active" id="step1">
+                    <h3>{{ _('1. どのような症状がありますか？（複数選択可）') }}</h3>
+                    <div class="chip-grid">
+                        <label class="chip" data-symptom="fever">
+                            <input type="checkbox" name="symptoms" value="fever">
+                            <span>{{ _('発熱') }}</span>
+                        </label>
+                        <label class="chip" data-symptom="cough">
+                            <input type="checkbox" name="symptoms" value="cough">
+                            <span>{{ _('咳') }}</span>
+                        </label>
+                        <label class="chip" data-symptom="abdominal_pain">
+                            <input type="checkbox" name="symptoms" value="abdominal_pain">
+                            <span>{{ _('腹痛') }}</span>
+                        </label>
+                        <label class="chip" data-symptom="headache">
+                            <input type="checkbox" name="symptoms" value="headache">
+                            <span>{{ _('頭痛') }}</span>
+                        </label>
+                        <label class="chip" data-symptom="nausea">
+                            <input type="checkbox" name="symptoms" value="nausea">
+                            <span>{{ _('吐き気') }}</span>
+                        </label>
+                        <label class="chip" data-symptom="sore_throat">
+                            <input type="checkbox" name="symptoms" value="sore_throat">
+                            <span>{{ _('喉の痛み') }}</span>
+                        </label>
+                        <label class="chip" data-symptom="fatigue">
+                            <input type="checkbox" name="symptoms" value="fatigue">
+                            <span>{{ _('体のだるさ') }}</span>
+                        </label>
+                        <label class="chip" data-symptom="other">
+                            <input type="checkbox" name="symptoms" value="other">
+                            <span>{{ _('その他') }}</span>
+                        </label>
+                    </div>
+
+                    <div class="actions">
+                        <button type="button" class="btn" onclick="nextStep()">{{ _('次へ') }}</button>
+                        <a class="btn btn-outline" href="{{ url_for('index') }}">{{ _('戻る') }}</a>
+                    </div>
                 </div>
 
-                <div class="field">
-                    <label class="label" for="onset">{{ _('発症日時（不明なら空欄でOK）') }}</label>
-                    <input class="input" id="onset" type="datetime-local" name="onset">
+                <!-- ステップ2: 症状の詳細 -->
+                <div class="step" id="step2">
+                    <h3>{{ _('2. 症状の詳細を教えてください') }}</h3>
+
+                    <!-- 発熱の詳細 -->
+                    <div id="fever-details" class="symptom-details" style="display: none;">
+                        <div class="section-title">{{ _('発熱について') }}</div>
+                        <div class="field">
+                            <label class="label" for="temperature">{{ _('体温（℃）') }}</label>
+                            <input class="input" id="temperature" type="number" step="0.1" name="temperature"
+                                placeholder="例: 37.8">
+                        </div>
+                    </div>
+
+                    <!-- 咳の詳細 -->
+                    <div id="cough-details" class="symptom-details" style="display: none;">
+                        <div class="section-title">{{ _('咳について') }}</div>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="respiratory_symptoms" value="shortness_of_breath">
+                                <span>{{ _('息苦しい') }}</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="respiratory_symptoms" value="white_sputum">
+                                <span>{{ _('白い痰が出る') }}</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="respiratory_symptoms" value="yellow_sputum">
+                                <span>{{ _('黄色い痰が出る') }}</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="respiratory_symptoms" value="thick_sputum">
+                                <span>{{ _('粘調な痰') }}</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="respiratory_symptoms" value="thin_sputum">
+                                <span>{{ _('さらさらな痰') }}</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="respiratory_symptoms" value="bloody_sputum">
+                                <span>{{ _('血痰') }}</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="respiratory_symptoms" value="no_sputum">
+                                <span>{{ _('痰は出ない') }}</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 腹痛の詳細 -->
+                    <div id="abdominal_pain-details" class="symptom-details" style="display: none;">
+                        <div class="section-title">{{ _('腹痛について') }}</div>
+                        <div class="field-group">
+                            <div class="field">
+                                <label class="label">{{ _('痛む部位（複数選択可）') }}</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="abdominal_location" value="upper_abdomen">
+                                        <span>{{ _('上腹部') }}</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="abdominal_location" value="lower_abdomen">
+                                        <span>{{ _('下腹部') }}</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="abdominal_location" value="right_side">
+                                        <span>{{ _('右脇腹') }}</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="abdominal_location" value="left_side">
+                                        <span>{{ _('左脇腹') }}</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label class="label">{{ _('排便状況（複数選択可）') }}</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="bowel_movement" value="normal">
+                                        <span>{{ _('普通') }}</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="bowel_movement" value="constipation">
+                                        <span>{{ _('便秘') }}</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="bowel_movement" value="soft_stool">
+                                        <span>{{ _('軟便') }}</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="bowel_movement" value="bloody_stool">
+                                        <span>{{ _('血便') }}</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="bowel_movement" value="watery_stool">
+                                        <span>{{ _('水様便') }}</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label class="label">{{ _('便の色') }}</label>
+                            <select class="select" name="stool_color">
+                                <option value="">{{ _('選択してください') }}</option>
+                                <option value="brown">{{ _('茶色') }}</option>
+                                <option value="gray">{{ _('灰白色') }}</option>
+                                <option value="black">{{ _('黒色') }}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 頭痛の詳細 -->
+                    <div id="headache-details" class="symptom-details" style="display: none;">
+                        <div class="section-title">{{ _('頭痛について') }}</div>
+                        <div class="field-group">
+                            <div class="field">
+                                <label class="label">{{ _('痛む部位') }}</label>
+                                <select class="select" name="headache_location">
+                                    <option value="">{{ _('選択してください') }}</option>
+                                    <option value="front">{{ _('頭の前') }}</option>
+                                    <option value="back">{{ _('頭の後ろ') }}</option>
+                                    <option value="top">{{ _('頭頂') }}</option>
+                                    <option value="right_side">{{ _('右側頭部') }}</option>
+                                    <option value="left_side">{{ _('左側頭部') }}</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label class="label">{{ _('その他の症状（複数選択可）') }}</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="headache_other" value="head_heaviness">
+                                        <span>{{ _('頭重感') }}</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="headache_other" value="dizziness">
+                                        <span>{{ _('めまい') }}</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="headache_other" value="numbness">
+                                        <span>{{ _('しびれ') }}</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="headache_other" value="tinnitus">
+                                        <span>{{ _('耳鳴り') }}</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="headache_other" value="hearing_loss">
+                                        <span>{{ _('難聴') }}</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="headache_other" value="speech_difficulty">
+                                        <span>{{ _('言葉が出にくい') }}</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="headache_other" value="slurred_speech">
+                                        <span>{{ _('呂律が回らない') }}</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button type="button" class="btn" onclick="prevStep()">{{ _('前へ') }}</button>
+                        <button type="button" class="btn" onclick="nextStep()">{{ _('次へ') }}</button>
+                    </div>
                 </div>
 
-                <div class="field">
-                    <label class="label" for="temperature">{{ _('体温（例：37.8）') }}</label>
-                    <input class="input" id="temperature" type="text" inputmode="decimal" name="temperature"
-                        placeholder="例: 37.8">
-                    <div class="hint">{{ _('体温が測れない場合は空欄でOKです') }}</div>
+                <!-- ステップ3: 症状の時間帯 -->
+                <div class="step" id="step3">
+                    <h3>{{ _('3. 症状はどのようなときに現れますか？') }}</h3>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="symptom_timing" value="morning">
+                            <span>{{ _('朝') }}</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="symptom_timing" value="afternoon">
+                            <span>{{ _('昼') }}</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="symptom_timing" value="evening">
+                            <span>{{ _('夕') }}</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="symptom_timing" value="during_sleep">
+                            <span>{{ _('就寝中') }}</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="symptom_timing" value="upon_waking">
+                            <span>{{ _('起床時') }}</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="symptom_timing" value="irregular">
+                            <span>{{ _('不定期') }}</span>
+                        </label>
+                    </div>
+
+                    <div class="actions">
+                        <button type="button" class="btn" onclick="prevStep()">{{ _('前へ') }}</button>
+                        <button type="button" class="btn" onclick="nextStep()">{{ _('次へ') }}</button>
+                    </div>
                 </div>
 
-                <div class="field">
-                    <label class="label" for="note">{{ _('補足（飲んだ薬・持病・妊娠の可能性など）') }}</label>
-                    <textarea class="textarea" id="note" name="note" rows="4"></textarea>
+                <!-- ステップ4: 症状の程度 -->
+                <div class="step" id="step4">
+                    <h3>{{ _('4. 症状の程度を数字で表すと、どのぐらいですか？') }}</h3>
+                    <div class="severity-scale">
+                        <span>{{ _('軽い') }}</span>
+                        <div class="severity-numbers">
+                            <span class="severity-number" data-value="1">1</span>
+                            <span class="severity-number" data-value="2">2</span>
+                            <span class="severity-number" data-value="3">3</span>
+                            <span class="severity-number" data-value="4">4</span>
+                            <span class="severity-number" data-value="5">5</span>
+                            <span class="severity-number" data-value="6">6</span>
+                            <span class="severity-number" data-value="7">7</span>
+                            <span class="severity-number" data-value="8">8</span>
+                            <span class="severity-number" data-value="9">9</span>
+                            <span class="severity-number" data-value="10">10</span>
+                        </div>
+                        <span>{{ _('重い') }}</span>
+                    </div>
+                    <input type="hidden" name="severity" id="severity-input">
+
+                    <div class="actions">
+                        <button type="button" class="btn" onclick="prevStep()">{{ _('前へ') }}</button>
+                        <button type="button" class="btn" onclick="nextStep()">{{ _('次へ') }}</button>
+                    </div>
                 </div>
 
-                <div class="actions">
-                    <button class="btn" type="submit">{{ _('つぎへ（要約を表示）') }}</button>
-                    <a class="btn btn-outline" href="{{ url_for('index') }}">{{ _('戻る') }}</a>
+                <!-- ステップ5: その他の情報 -->
+                <div class="step" id="step5">
+                    <h3>{{ _('5. その他の情報') }}</h3>
+
+                    <div class="field">
+                        <label class="label" for="symptom_start">{{ _('この症状はいつからありますか？') }}</label>
+                        <input class="input" id="symptom_start" type="datetime-local" name="symptom_start">
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="current_medications">{{ _('現在飲んでいるお薬があれば教えてください') }}</label>
+                        <textarea class="textarea" id="current_medications" name="current_medications" rows="3"
+                            placeholder="{{ _('例：風邪薬、血圧の薬など') }}"></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="medication_book">{{ _('お薬手帳を持っていますか？') }}</label>
+                        <select class="select" name="medication_book">
+                            <option value="">{{ _('選択してください') }}</option>
+                            <option value="yes">{{ _('はい、持っています') }}</option>
+                            <option value="no">{{ _('いいえ、持っていません') }}</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="additional_notes">{{ _('その他、医師に伝えたいことがあれば教えてください') }}</label>
+                        <textarea class="textarea" id="additional_notes" name="additional_notes" rows="4"
+                            placeholder="{{ _('妊娠の可能性、持病、アレルギーなど') }}"></textarea>
+                    </div>
+
+                    <div class="actions">
+                        <button type="button" class="btn" onclick="prevStep()">{{ _('前へ') }}</button>
+                        <button class="btn" type="submit">{{ _('症状を確認する') }}</button>
+                    </div>
                 </div>
             </form>
         </main>
     </div>
 
     <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+
+        // ステップ移動関数
+        function showStep(step) {
+            // 全てのステップを非表示
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            // 指定されたステップを表示
+            document.getElementById(`step${step}`).classList.add('active');
+
+            // ステップインジケーターを更新
+            document.querySelectorAll('.step-dot').forEach((dot, index) => {
+                dot.classList.remove('active', 'completed');
+                if (index + 1 === step) {
+                    dot.classList.add('active');
+                } else if (index + 1 < step) {
+                    dot.classList.add('completed');
+                }
+            });
+
+            currentStep = step;
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                showStep(currentStep + 1);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                showStep(currentStep - 1);
+            }
+        }
+
         // チップのON/OFF見た目
-        document.querySelectorAll('.chip').forEach(chip => {
-            const cb = chip.querySelector('input[type="checkbox"]');
+        document.querySelectorAll('.chip input[type="checkbox"]').forEach(cb => {
+            const chip = cb.closest('.chip');
             const sync = () => chip.classList.toggle('active', cb.checked);
-            chip.addEventListener('click', e => {
-                if (e.target.tagName !== 'INPUT') { cb.checked = !cb.checked; }
+            cb.addEventListener('change', () => {
                 sync();
+                updateSymptomDetails();
             });
             sync();
         });
+
+        // 症状の詳細表示を更新
+        function updateSymptomDetails() {
+            const selected = Array.from(document.querySelectorAll('input[name="symptoms"]:checked')).map(cb => cb.value);
+            document.querySelectorAll('.symptom-details').forEach(el => el.style.display = 'none');
+            selected.forEach(symptom => {
+                const el = document.getElementById(`${symptom}-details`);
+                if (el) el.style.display = 'block';
+            });
+        }
+
+
+        // チェックボックス項目の見た目更新
+        document.querySelectorAll('.checkbox-item input[type="checkbox"]').forEach(cb => {
+            const wrap = cb.closest('.checkbox-item');
+            const sync = () => wrap.classList.toggle('checked', cb.checked);
+            cb.addEventListener('change', sync);
+            sync();
+        });
+
+        // 重症度スケール
+        document.querySelectorAll('.severity-number').forEach(number => {
+            number.addEventListener('click', function () {
+                // 全ての選択を解除
+                document.querySelectorAll('.severity-number').forEach(n => n.classList.remove('selected'));
+                // 選択されたものをマーク
+                this.classList.add('selected');
+                // 隠しフィールドに値を設定
+                document.getElementById('severity-input').value = this.dataset.value;
+            });
+        });
+
+        // 初期化
+        updateSymptomDetails();
     </script>
 </body>
 

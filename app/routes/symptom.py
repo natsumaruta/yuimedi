@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify, current_app
+from flask import Blueprint, render_template, request, redirect, url_for, session, current_app
 from flask_login import login_required, current_user
 from datetime import datetime
 from flask_babel import get_locale, _, lazy_gettext as _l
@@ -21,6 +21,19 @@ SYMPTOMS = [
     ("fatigue", _l("だるさ")),
     ("chest_pain", _l("胸の痛み")),
 ]
+
+# symptom.py に追記（定義部のどこかに）
+RECOMMEND_RULES = {
+    "fever": ["内科"],
+    "cough": ["内科", "呼吸器内科"],
+    "abdominal_pain": ["内科", "消化器内科"],
+    "headache": ["内科", "脳神経外科"],  # ご要望通り
+    "nausea": ["内科", "消化器内科"],
+    "runny_nose": ["内科"],
+    "sore_throat": ["内科"],  # 必要なら "耳鼻咽喉科" を追加してもOK
+    "fatigue": ["内科"],
+    "other": [],
+}
 
 
 # ===== JSONマスタの読込 =====
@@ -76,56 +89,62 @@ def input_symptom():
     meta = _load_meta()
     lang = _cur_lang()
 
+    def _recommend_departments(selected_symptoms):
+        rec = []
+        for s in selected_symptoms or []:
+            rec.extend(RECOMMEND_RULES.get(s, []))
+        # 重複除去・順序安定化
+        seen = set()
+        uniq = []
+        for x in rec:
+            if x not in seen:
+                uniq.append(x)
+                seen.add(x)
+        return uniq
+
     if request.method == "POST":
-        # 1) 新UI（hidden JSON優先）
-        raw = request.form.get("part_symptom_payload")
-        if raw:
-            try:
-                new_payload = json.loads(raw)
-            except json.JSONDecodeError:
-                new_payload = None
-            if new_payload:
-                # かんたんバリデーション
-                main_part = new_payload.get("mainPart")
-                sub_part = new_payload.get("subPart")
-                # mainPart と subPart の整合
-                valid_main = main_part in meta.get("parts", {})
-                valid_sub = any(sub_part in v for v in meta.get("parts", {}).values())
+        # 新しい詳細症状入力フォームの処理
+        selected_symptoms = request.form.getlist("symptoms")
+        temperature = request.form.get("temperature") or ""
+        respiratory_symptoms = request.form.getlist("respiratory_symptoms")
+        abdominal_location = request.form.getlist("abdominal_location")
+        bowel_movement = request.form.getlist("bowel_movement")
+        stool_color = request.form.get("stool_color") or ""
+        headache_location = request.form.get("headache_location") or ""
+        headache_other = request.form.getlist("headache_other")
+        symptom_timing = request.form.getlist("symptom_timing")
+        severity = request.form.get("severity") or ""
+        symptom_start = request.form.get("symptom_start") or ""
+        current_medications = request.form.get("current_medications") or ""
+        medication_book = request.form.get("medication_book") or ""
+        additional_notes = request.form.get("additional_notes") or ""
 
-                # 症状キーは共通＋部位別
-                common_vals = {s["value"] for s in meta.get("symptoms_common", [])}
-                specific_vals = {s["value"] for s in meta.get("symptoms_by_part", {}).get(sub_part, [])}
-                valid_symptoms = all(
-                    s in common_vals or s in specific_vals for s in new_payload.get("symptoms", [])
-                )
+        # 受診科の目安を作る
+        recommended_depts = _recommend_departments(selected_symptoms)
 
-                if not (valid_main and valid_sub and valid_symptoms):
-                    # 失敗時は画面に戻す or JSON返却でもOK
-                    session["symptom_form_error"] = _("入力内容に不備があります。もう一度お試しください。")
-                    return redirect(url_for("symptom.input"))
-
-                # セッション保存（DBは後で）
-                session["symptom_form"] = {
-                    "mode": "new",
-                    "payload": new_payload,
-                    "saved_at": datetime.now().isoformat(timespec="seconds"),
-                }
-                return redirect(url_for("symptom.summary"))
-
-        # 2) 旧UI（後方互換）
-        selected = request.form.getlist("symptoms")
-        onset = request.form.get("onset") or ""
-        temp = request.form.get("temperature") or ""
-        note = request.form.get("note") or ""
-
+        # セッション保存
         session["symptom_form"] = {
-            "mode": "legacy",
-            "selected": selected,
-            "onset": onset,
-            "temperature": temp,
-            "note": note,
+            "mode": "detailed",
+            "selected_symptoms": selected_symptoms,
+            "temperature": temperature,
+            "respiratory_symptoms": respiratory_symptoms,
+            "abdominal_location": abdominal_location,
+            "bowel_movement": bowel_movement,
+            "stool_color": stool_color,
+            "headache_location": headache_location,
+            "headache_other": headache_other,
+            "symptom_timing": symptom_timing,
+            "severity": severity,
+            "symptom_start": symptom_start,
+            "current_medications": current_medications,
+            "medication_book": medication_book,
+            "additional_notes": additional_notes,
             "saved_at": datetime.now().isoformat(timespec="seconds"),
         }
+
+        # ★ 推奨診療科を別キーでも保存
+        session["recommended_depts"] = recommended_depts
+
         return redirect(url_for("symptom.summary"))
 
     # GET
@@ -144,11 +163,100 @@ def input_symptom():
 def symptom_summary():
     data = session.get("symptom_form") or {}
     meta = _load_meta()
-    lang = _cur_lang()
 
     view = {"mode": data.get("mode"), "saved_at": data.get("saved_at"), "pretty": {}, "raw": data}
 
-    if data.get("mode") == "new":
+    if data.get("mode") == "detailed":
+        # 新しい詳細症状フォームの処理
+        symptom_labels = {
+            "fever": _("発熱"),
+            "cough": _("咳"),
+            "abdominal_pain": _("腹痛"),
+            "headache": _("頭痛"),
+            "nausea": _("吐き気"),
+            "sore_throat": _("喉の痛み"),
+            "fatigue": _("体のだるさ"),
+            "other": _("その他"),
+        }
+
+        respiratory_labels = {
+            "shortness_of_breath": _("息苦しい"),
+            "white_sputum": _("白い痰が出る"),
+            "yellow_sputum": _("黄色い痰が出る"),
+            "thick_sputum": _("粘調な痰"),
+            "thin_sputum": _("さらさらな痰"),
+            "bloody_sputum": _("血痰"),
+            "no_sputum": _("痰は出ない"),
+        }
+
+        abdominal_location_labels = {
+            "upper_abdomen": _("上腹部"),
+            "lower_abdomen": _("下腹部"),
+            "right_side": _("右脇腹"),
+            "left_side": _("左脇腹"),
+        }
+
+        bowel_movement_labels = {
+            "normal": _("普通"),
+            "constipation": _("便秘"),
+            "soft_stool": _("軟便"),
+            "bloody_stool": _("血便"),
+            "watery_stool": _("水様便"),
+        }
+
+        stool_color_labels = {"brown": _("茶色"), "gray": _("灰白色"), "black": _("黒色")}
+
+        headache_location_labels = {
+            "front": _("頭の前"),
+            "back": _("頭の後ろ"),
+            "top": _("頭頂"),
+            "right_side": _("右側頭部"),
+            "left_side": _("左側頭部"),
+        }
+
+        headache_other_labels = {
+            "head_heaviness": _("頭重感"),
+            "dizziness": _("めまい"),
+            "numbness": _("しびれ"),
+            "tinnitus": _("耳鳴り"),
+            "hearing_loss": _("難聴"),
+            "speech_difficulty": _("言葉が出にくい"),
+            "slurred_speech": _("呂律が回らない"),
+        }
+
+        timing_labels = {
+            "morning": _("朝"),
+            "afternoon": _("昼"),
+            "evening": _("夕"),
+            "during_sleep": _("就寝中"),
+            "upon_waking": _("起床時"),
+            "irregular": _("不定期"),
+        }
+
+        view["pretty"] = {
+            "selected_symptoms": [symptom_labels.get(s, s) for s in data.get("selected_symptoms", [])],
+            "temperature": data.get("temperature"),
+            "respiratory_symptoms": [
+                respiratory_labels.get(s, s) for s in data.get("respiratory_symptoms", [])
+            ],
+            "abdominal_location": [
+                abdominal_location_labels.get(s, s) for s in data.get("abdominal_location", [])
+            ],
+            "bowel_movement": [bowel_movement_labels.get(s, s) for s in data.get("bowel_movement", [])],
+            "stool_color": stool_color_labels.get(data.get("stool_color"), data.get("stool_color")),
+            "headache_location": headache_location_labels.get(
+                data.get("headache_location"), data.get("headache_location")
+            ),
+            "headache_other": [headache_other_labels.get(s, s) for s in data.get("headache_other", [])],
+            "symptom_timing": [timing_labels.get(s, s) for s in data.get("symptom_timing", [])],
+            "severity": data.get("severity"),
+            "symptom_start": data.get("symptom_start"),
+            "current_medications": data.get("current_medications"),
+            "medication_book": data.get("medication_book"),
+            "additional_notes": data.get("additional_notes"),
+        }
+
+    elif data.get("mode") == "new":
         p = data.get("payload", {}) or {}
         main_part = p.get("mainPart")
         sub_part = p.get("subPart")
@@ -190,14 +298,14 @@ def symptom_summary():
             "note": data.get("note"),
         }
 
-        return render_template(
-            "symptom/summary.html",
-            view=view,
-            user=current_user,
-            get_locale=get_locale,
-            _=_,
-            data=data,  # data変数を追加
-        )
+    return render_template(
+        "symptom/summary.html",
+        view=view,
+        user=current_user,
+        get_locale=get_locale,
+        _=_,
+        data=data,  # data変数を追加
+    )
 
 
 # 夜間・救急受診

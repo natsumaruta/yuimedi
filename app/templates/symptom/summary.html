@@ -50,6 +50,20 @@
             color: #2b3a55
         }
 
+        .symptom-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border-left: 4px solid #2b3a55;
+        }
+
+        .symptom-section h3 {
+            margin: 0 0 10px 0;
+            color: #2b3a55;
+            font-size: 16px;
+        }
+
         @media print {
 
             .printbar,
@@ -88,34 +102,148 @@
             <p><strong>{{ _('年齢') }}</strong>：{{ user.profile.age }}</p>
             {% endif %}
 
+            {% if view.mode == "detailed" %}
+            <!-- 新しい詳細症状フォームの表示 -->
             <p><strong>{{ _('主な症状') }}</strong>：
-                {% if labels and labels|length %}
-                {% for l in labels %}<span class="badge">{{ l }}</span>{% endfor %}
+                {% if view.pretty.selected_symptoms and view.pretty.selected_symptoms|length %}
+                {% for symptom in view.pretty.selected_symptoms %}<span class="badge">{{ symptom }}</span>{% endfor %}
+                {% else %}
+                {{ _('（未選択）') }}
+                {% endif %}
+            </p>
+
+            <!-- 発熱の詳細 -->
+            {% if "fever" in data.selected_symptoms %}
+            <div class="symptom-section">
+                <h3>{{ _('発熱について') }}</h3>
+                <p><strong>{{ _('体温') }}</strong>：{{ view.pretty.temperature or _('未測定') }}℃</p>
+            </div>
+            {% endif %}
+
+            <!-- 咳の詳細 -->
+            {% if "cough" in data.selected_symptoms and view.pretty.respiratory_symptoms %}
+            <div class="symptom-section">
+                <h3>{{ _('咳について') }}</h3>
+                <p><strong>{{ _('呼吸器症状') }}</strong>：
+                    {% for symptom in view.pretty.respiratory_symptoms %}<span class="badge">{{ symptom }}</span>{%
+                    endfor %}
+                </p>
+            </div>
+            {% endif %}
+
+            <!-- 腹痛の詳細 -->
+            {% if "abdominal_pain" in data.selected_symptoms %}
+            <div class="symptom-section">
+                <h3>{{ _('腹痛について') }}</h3>
+                {% if view.pretty.abdominal_location %}
+                <p><strong>{{ _('痛む部位') }}</strong>：
+                    {% for location in view.pretty.abdominal_location %}<span class="badge">{{ location }}</span>{%
+                    endfor %}
+                </p>
+                {% endif %}
+                {% if view.pretty.bowel_movement %}
+                <p><strong>{{ _('排便状況') }}</strong>：
+                    {% for movement in view.pretty.bowel_movement %}<span class="badge">{{ movement }}</span>{% endfor
+                    %}
+                </p>
+                {% endif %}
+                {% if view.pretty.stool_color %}
+                <p><strong>{{ _('便の色') }}</strong>：{{ view.pretty.stool_color }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- 頭痛の詳細 -->
+            {% if "headache" in data.selected_symptoms %}
+            <div class="symptom-section">
+                <h3>{{ _('頭痛について') }}</h3>
+                {% if view.pretty.headache_location %}
+                <p><strong>{{ _('痛む部位') }}</strong>：{{ view.pretty.headache_location }}</p>
+                {% endif %}
+                {% if view.pretty.headache_other %}
+                <p><strong>{{ _('その他の症状') }}</strong>：
+                    {% for other in view.pretty.headache_other %}<span class="badge">{{ other }}</span>{% endfor %}
+                </p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- 症状の時間帯 -->
+            {% if view.pretty.symptom_timing %}
+            <div class="symptom-section">
+                <h3>{{ _('症状の現れる時間帯') }}</h3>
+                <p>{% for timing in view.pretty.symptom_timing %}<span class="badge">{{ timing }}</span>{% endfor %}</p>
+            </div>
+            {% endif %}
+
+            <!-- 症状の程度 -->
+            {% if view.pretty.severity %}
+            <div class="symptom-section">
+                <h3>{{ _('症状の程度') }}</h3>
+                <p><strong>{{ _('重症度') }}</strong>：{{ view.pretty.severity }}/10</p>
+            </div>
+            {% endif %}
+
+            <!-- 症状の開始時期 -->
+            {% if view.pretty.symptom_start %}
+            <div class="symptom-section">
+                <h3>{{ _('症状の開始時期') }}</h3>
+                <p>{{ view.pretty.symptom_start }}</p>
+            </div>
+            {% endif %}
+
+            <!-- 薬の情報 -->
+            {% if view.pretty.current_medications or view.pretty.medication_book %}
+            <div class="symptom-section">
+                <h3>{{ _('薬の情報') }}</h3>
+                {% if view.pretty.current_medications %}
+                <p><strong>{{ _('現在服用中の薬') }}</strong>：{{ view.pretty.current_medications }}</p>
+                {% endif %}
+                {% if view.pretty.medication_book %}
+                <p><strong>{{ _('お薬手帳') }}</strong>：{{ view.pretty.medication_book }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- その他の情報 -->
+            {% if view.pretty.additional_notes %}
+            <div class="symptom-section">
+                <h3>{{ _('その他の情報') }}</h3>
+                <p>{{ view.pretty.additional_notes }}</p>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <!-- 従来の表示（後方互換） -->
+            <p><strong>{{ _('主な症状') }}</strong>：
+                {% if view.pretty.symptoms and view.pretty.symptoms|length %}
+                {% for symptom in view.pretty.symptoms %}<span class="badge">{{ symptom }}</span>{% endfor %}
                 {% else %}
                 {{ _('（未選択）') }}
                 {% endif %}
             </p>
 
             <div class="row">
-            <p><strong>{{ _('発症日時') }}</strong>：{{ view.pretty.onset or _('不明') }}</p>
-            <p><strong>{{ _('体温') }}</strong>：{{ view.pretty.temperature or _('未測定') }}</p>
-            <p><strong>{{ _('補足') }}</strong><br>
-                {{ view.pretty.note or _('特記事項なし') }}
-            </p>
+                <p><strong>{{ _('発症日時') }}</strong>：{{ view.pretty.onset or _('不明') }}</p>
+                <p><strong>{{ _('体温') }}</strong>：{{ view.pretty.temperature or _('未測定') }}</p>
+                <p><strong>{{ _('補足') }}</strong><br>
+                    {{ view.pretty.note or _('特記事項なし') }}
+                </p>
+                {% endif %}
 
-            {% if user.profile %}
-            <hr>
-            <p><strong>{{ _('既往歴') }}</strong><br>{{ user.profile.medical_history or _('なし') }}</p>
-            <p><strong>{{ _('アレルギー') }}</strong><br>{{ user.profile.allergy or _('なし') }}</p>
-            <p><strong>{{ _('住所（市町村）') }}</strong>：{{ user.profile.municipality or '' }}</p>
-            {% endif %}
-        </div>
-        <div class="actions" style="margin-top: 20px; display:flex; gap:12px; justify-content:center;">
-            <!-- <a class="btn" href="{{  url_for('facility.search_page', kind='hospital')  }}">{{ _('近くの病院を探す') }}</a>
+                {% if user.profile %}
+                <hr>
+                <p><strong>{{ _('既往歴') }}</strong><br>{{ user.profile.medical_history or _('なし') }}</p>
+                <p><strong>{{ _('アレルギー') }}</strong><br>{{ user.profile.allergy or _('なし') }}</p>
+                <p><strong>{{ _('住所（市町村）') }}</strong>：{{ user.profile.municipality or '' }}</p>
+                {% endif %}
+            </div>
+            <div class="actions" style="margin-top: 20px; display:flex; gap:12px; justify-content:center;">
+                <!-- <a class="btn" href="{{  url_for('facility.search_page', kind='hospital')  }}">{{ _('近くの病院を探す') }}</a>
             <a class="btn btn-outline" href="{{ url_for('facility.search_page', kind='pharmacy')}}">{{ _('近くの薬局を探す') }}</a> -->
-            <a class="btn btn" href="{{ url_for('map.map_page')}}">{{ _('近くの医療機関/薬局を探す') }}</a>
+                <a class="btn btn" href="{{ url_for('map.map_page')}}">{{ _('近くの医療機関/薬局を探す') }}</a>
+            </div>
         </div>
-    </div>
 </body>
 
 </html>

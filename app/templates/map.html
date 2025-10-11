@@ -25,6 +25,10 @@
     <h1 class="logo">
         <a href="{{ url_for('index') }}">YuiMedi</a>
     </h1>
+    <!-- ★おすすめ科表示 -->
+    <div id="recommend-banner" style="margin: 12px 0; padding: 10px; border:1px solid #e5e7eb; border-radius:8px;">
+        <!-- JSで中身を入れる -->
+    </div>
     <div class="controls">
         <select id="kind" class="select">
             <option value="">{{ _('行き先') }}</option>
@@ -42,15 +46,18 @@
 
     <script>
         // 現在の言語を取得
-        const currentLang = "{{ session.lang or 'ja' }}";
-        
+        const currentLang = "{{ (get_locale()|string)[:2] or 'ja' }}";
+
         // 翻訳済みメッセージをJavaScriptに渡す
         const messages = {
             facilityLoadError: "{{ _('医療機関情報の取得に失敗しました') }}",
             locationError: "{{ _('現在地が取得できませんでした。デフォルト位置で表示します。') }}",
-            deptLoadError: "{{ _('診療科リストの読み込みに失敗:') }}"
+            deptLoadError: "{{ _('診療科リストの読み込みに失敗:') }}",
+            recommendedTitle: "{{ _('今のあなたにおすすめの診療科：') }}"
         };
-        
+
+        // ★ セッションに保存した推奨診療科（dept_labels.json の“日本語キー”配列）
+        const recommendedDepts = {{ (session.get('recommended_depts') or[]) | tojson }};
 
         // JSON を読んで診療科ボタンを描画
         fetch("{{ url_for('static', filename='locales/dept_labels.json') }}")
@@ -74,6 +81,56 @@
                 });
 
                 box.appendChild(frag);
+                // ===== ★ おすすめ診療科をバナーに描画してボタン初期ON =====
+                const recBox = document.getElementById("recommend-banner");
+
+                if (Array.isArray(recommendedDepts) && recommendedDepts.length > 0) {
+                    const line = document.createElement("div");
+                    line.style.display = "flex";
+                    line.style.flexWrap = "wrap";
+                    line.style.alignItems = "center";
+                    line.style.gap = "8px";
+
+                    const title = document.createElement("strong");
+                    title.textContent = messages.recommendedTitle;
+                    line.appendChild(title);
+
+                    recommendedDepts.forEach(jpKey => {
+                        const lab = (data[jpKey] && (data[jpKey][currentLang] || jpKey)) || jpKey;
+
+                        const tag = document.createElement("button");
+                        tag.type = "button";
+                        tag.textContent = lab;
+                        tag.style.padding = "6px 10px";
+                        tag.style.border = "1px solid #d1d5db";
+                        tag.style.borderRadius = "999px";
+                        tag.style.background = "#f3f4f6";
+                        tag.style.cursor = "pointer";
+                        line.appendChild(tag);
+
+                        // 診療科ボタンを初期ON
+                        const realBtn = document.querySelector(`#dept-box .dept-btn[data-value="${jpKey}"]`);
+                        if (realBtn) {
+                            realBtn.classList.add("is-active");
+                            realBtn.setAttribute("aria-pressed", "true");
+                        }
+                    });
+
+                    recBox.appendChild(line);
+
+                    // 初回検索を「おすすめ科ON」で発火
+                    try {
+                        const kindVal = (document.getElementById("kind")?.value || "");
+                        const lat = (typeof lastCenter !== 'undefined' && lastCenter?.lat) ? lastCenter.lat : DEFAULT_LAT;
+                        const lng = (typeof lastCenter !== 'undefined' && lastCenter?.lng) ? lastCenter.lng : DEFAULT_LNG;
+                        const radius = (typeof RADIUS_KM !== 'undefined' ? RADIUS_KM : 3);
+                        loadFacilities(lat, lng, radius, kindVal, getSelectedDepts());
+                    } catch (e) {
+                        console.warn("initial loadFacilities skipped:", e);
+                    }
+                } else {
+                    recBox.style.display = "none";
+                }
             })
             .catch(err => console.error(messages.deptLoadError, err));
 
@@ -127,7 +184,7 @@
                 },
                 err => {
                     console.warn("位置情報エラー:", err);
-                    alert(messages.facilityLoadError);
+                    alert(messages.locationError);
                     if (!userMarker) {
                         userMarker = L.marker([DEFAULT_LAT, DEFAULT_LNG]).addTo(map).bindPopup("デフォルト位置");
                     }

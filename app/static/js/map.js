@@ -77,17 +77,20 @@ kindSelect?.addEventListener("change", () => {
 });
 
 // ▼ 診療科チェックボックス変更時
-document.addEventListener("change", (e) => {
-	if (e.target.classList.contains("dept-check")) {
-		const selectedDepts = getSelectedDepts();
-		loadFacilities(
-			lastCenter.lat,
-			lastCenter.lng,
-			RADIUS_KM,
-			kindSelect?.value || "",
-			selectedDepts
-		);
-	}
+document.addEventListener("click", (e) => {
+	const btn = e.target.closest(".dept-btn");
+	if (!btn) return;
+
+	const active = btn.classList.toggle("is-active");
+	btn.setAttribute("aria-pressed", active ? "true" : "false");
+
+	loadFacilities(
+		lastCenter.lat,
+		lastCenter.lng,
+		RADIUS_KM,
+		kindSelect?.value || "",
+		getSelectedDepts()
+	);
 });
 
 
