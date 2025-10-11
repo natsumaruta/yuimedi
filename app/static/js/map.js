@@ -4,7 +4,6 @@ const DEFAULT_LAT = 39.718877;   // 盛岡駅
 const DEFAULT_LNG = 141.132545;
 const RADIUS_KM = 10;           // 施設検索の半径（必要に応じて変更）
 const kindSelect = document.getElementById("kind"); // 任意（無ければ null）
-const deptSelect = document.getElementById("dept");
 
 // ====== 地図初期化 ======
 const map = L.map("map").setView([DEFAULT_LAT, DEFAULT_LNG], 13);
