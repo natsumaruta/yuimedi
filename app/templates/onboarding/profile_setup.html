@@ -4,9 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YuiMedi | プロフィール設定</title>
+    <title>YuiMedi | {{ _('プロフィール設定') }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
+
 <script>
     (function () {
         const input = document.getElementById('allergy-input');
@@ -22,7 +23,7 @@
         function addTag(text) {
             const chip = document.createElement('span');
             chip.className = 'tag';
-            chip.innerHTML = `<span>${text}</span><button type="button" aria-label="削除">×</button>`;
+            chip.innerHTML = `<span>${text}</span><button type="button" aria-label="{{ _('削除') }}">×</button>`;
             chip.querySelector('button').onclick = () => { chip.remove(); saveToHidden(); };
             box.appendChild(chip);
         }
@@ -43,6 +44,7 @@
         loadFromHidden();
     })();
 </script>
+
 <body>
     <div class="page">
 
@@ -62,61 +64,65 @@
 
                     <!-- 性別：セグメント -->
                     <div class="field">
-                        <span class="label">性別</span>
+                        <span class="label">{{ _('性別') }}</span>
                         <div class="segment">
                             <input id="g-m" type="radio" name="gender" value="male" {{ 'checked' if (profile and
                                 profile.gender=='male' ) else '' }}>
-                            <label for="g-m">男性</label>
+                            <label for="g-m">{{ _('男性') }}</label>
+
                             <input id="g-f" type="radio" name="gender" value="female" {{ 'checked' if (profile and
                                 profile.gender=='female' ) else '' }}>
-                            <label for="g-f">女性</label>
+                            <label for="g-f">{{ _('女性') }}</label>
+
                             <input id="g-o" type="radio" name="gender" value="other" {{ 'checked' if (profile and
                                 profile.gender=='other' ) else '' }}>
-                            <label for="g-o">その他</label>
+                            <label for="g-o">{{ _('その他') }}</label>
+
                             <input id="g-n" type="radio" name="gender" value="no_answer" {{ 'checked' if (profile and
                                 profile.gender=='no_answer' ) else '' }}>
-                            <label for="g-n">回答しない</label>
+                            <label for="g-n">{{ _('回答しない') }}</label>
                         </div>
                     </div>
 
                     <!-- 生年月日 -->
                     <div class="field">
-                        <label class="label" for="dob">生年月日</label>
+                        <label class="label" for="dob">{{ _('生年月日') }}</label>
                         <input id="dob" class="input" type="date" name="birth"
                             value="{{ profile.birth if profile and profile.birth }}">
-                        <div class="hint">年齢は自動計算されます</div>
+                        <div class="hint">{{ _('年齢は自動計算されます') }}</div>
                     </div>
 
                     <!-- 既往歴 -->
                     <div class="field full">
-                        <label class="label" for="history">既往歴</label>
+                        <label class="label" for="history">{{ _('既往歴') }}</label>
                         <textarea id="history" class="textarea" name="medical_history"
-                            placeholder="過去の病気や手術歴があれば記入してください">{{ profile.medical_history if profile and profile.medical_history }}</textarea>
-                        <div class="hint">例：高血圧／虫垂炎手術（2018年）など</div>
+                            placeholder="{{ _('過去の病気や手術歴があれば記入してください') }}">{{ profile.medical_history if profile and profile.medical_history }}</textarea>
+                        <div class="hint">{{ _('例：高血圧／虫垂炎手術（2018年）など') }}</div>
                     </div>
 
                     <!-- アレルギー：タグ入力UI + テキスト保存（サーバー保存用のhiddenも併用） -->
                     <div class="field full">
-                        <span class="label">アレルギー</span>
+                        <span class="label">{{ _('アレルギー') }}</span>
                         <div class="tags" id="allergy-tags"></div>
-                        <input type="text" class="input" id="allergy-input" placeholder="Enterで追加（例：ピーナッツ、ペニシリン）">
+                        <input type="text" class="input" id="allergy-input"
+                            placeholder="{{ _('Enterで追加（例：ピーナッツ、ペニシリン）') }}">
                         <input type="hidden" name="allergy" id="allergy-hidden"
                             value="{{ profile.allergy if profile and profile.allergy }}">
-                        <div class="hint">よくある例：花粉、卵、乳、ピーナッツ、甲殻類、ペニシリン、NSAIDs など</div>
+                        <div class="hint">{{ _('よくある例：花粉、卵、乳、ピーナッツ、甲殻類、ペニシリン、NSAIDs など') }}</div>
                     </div>
 
                     <!-- 市町村 -->
                     <div class="field full">
-                        <label class="label" for="muni">お住まいの市町村</label>
-                        <input id="muni" class="input" name="municipality" placeholder="例：東京都渋谷区"
+                        <label class="label" for="muni">{{ _('お住まいの市町村') }}</label>
+                        <input id="muni" class="input" name="municipality" placeholder="{{ _('例：東京都渋谷区') }}"
                             value="{{ profile.municipality if profile and profile.municipality }}">
                     </div>
 
                 </div>
 
                 <div class="actions">
-                    <button class="btn" type="submit">保存して次へ</button>
-                    <a class="btn btn-outline" href="{{ url_for('index') }}">戻る</a>
+                    <button class="btn" type="submit">{{ _('保存して次へ') }}</button>
+                    <a class="btn btn-outline" href="{{ url_for('index') }}">{{ _('戻る') }}</a>
                 </div>
             </form>
         </main>

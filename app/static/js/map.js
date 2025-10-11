@@ -18,7 +18,6 @@ let userMarker = null;                            // 現在地ピン
 let lastCenter = { lat: DEFAULT_LAT, lng: DEFAULT_LNG }; // 直近の中心（再検索に使う）
 
 
-
 // ====== 共通：施設取得＋描画（複数診療科対応） ======
 function loadFacilities(lat, lng, radiusKm = RADIUS_KM, kind = "", depts = []) {
 	facilityLayer.clearLayers();

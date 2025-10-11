@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2025-10-07 13:36+0900\n"
+"POT-Creation-Date: 2025-10-11 16:28+0900\n"
 "PO-Revision-Date: 2025-10-07 12:50+0900\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -18,39 +18,407 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: templates/onboarding/complete.html:23
+#: app/templates/index.html:41
+msgid "のことが心配です…"
+msgstr "Tôi lo lắng cho bạn..."
+
+#: app/templates/index.html:43
+msgid "ログインしていません"
+msgstr "Bạn chưa đăng nhập"
+
+#: app/templates/index.html:46
+msgid "体調が悪いですか？"
+msgstr "Bạn có cảm thấy không khỏe không?"
+
+#: app/templates/index.html:48
+msgid "病院またはドラッグストアに行く"
+msgstr "Đến bệnh viện hoặc nhà thuốc"
+
+#: app/templates/index.html:49
+msgid "夜間・救急受診希望"
+msgstr "Khám cấp cứu hoặc ban đêm"
+
+#: app/templates/map.html:28
+msgid "行き先"
+msgstr "Điểm đến"
+
+#: app/templates/facility/search.html:104 app/templates/map.html:29
+msgid "病院"
+msgstr "Bệnh viện"
+
+#: app/templates/facility/search.html:106 app/templates/map.html:30
+msgid "診療所"
+msgstr "Phòng khám"
+
+#: app/templates/map.html:31
+msgid "歯科"
+msgstr "Nha khoa"
+
+#: app/templates/map.html:32
+msgid "薬局"
+msgstr "Nhà thuốc"
+
+#: app/templates/map.html:34
+msgid "現在位置を取得する"
+msgstr "Lấy vị trí hiện tại"
+
+#: app/templates/map.html:47
+msgid "医療機関情報の取得に失敗しました"
+msgstr "Không thể lấy thông tin cơ sở y tế"
+
+#: app/templates/map.html:48
+msgid "現在地が取得できませんでした。デフォルト位置で表示します。"
+msgstr "Không thể lấy vị trí hiện tại. Hiển thị vị trí mặc định."
+
+#: app/templates/map.html:49
+msgid "診療科リストの読み込みに失敗:"
+msgstr "Không thể tải danh sách khoa:"
+
+#: app/templates/facility/search.html:7
+msgid "医療機関検索"
+msgstr "Tìm cơ sở y tế"
+
+#: app/templates/facility/search.html:98
+msgid "医療機関を探す"
+msgstr "Tìm kiếm cơ sở y tế"
+
+#: app/templates/facility/search.html:102
+msgid "種別"
+msgstr "Phân loại"
+
+#: app/templates/facility/search.html:107
+msgid "薬局（後日対応）"
+msgstr "Nhà thuốc (sẽ hỗ trợ sau)"
+
+#: app/templates/facility/search.html:113
+msgid "半径 (km)"
+msgstr "Bán kính (km)"
+
+#: app/templates/facility/search.html:115
+msgid "人里から離れた地域でも探せます（最大150km）"
+msgstr "Có thể tìm kiếm cả ở khu vực xa dân cư (tối đa 150 km)"
+
+#: app/templates/facility/search.html:120
+msgid "例: 新宿駅 / 東京都渋谷区"
+msgstr "Ví dụ: Ga Shinjuku / Quận Shibuya, Tokyo"
+
+#: app/templates/facility/search.html:121
+msgid "住所から位置を設定"
+msgstr "Đặt vị trí từ địa chỉ"
+
+#: app/templates/facility/search.html:126
+msgid "診療科"
+msgstr "Khoa khám bệnh"
+
+#: app/templates/facility/search.html:128
+msgid "指定なし"
+msgstr "Không chỉ định"
+
+#: app/templates/facility/search.html:138
+msgid "今診療中のみ"
+msgstr "Chỉ hiển thị đang mở cửa"
+
+#: app/templates/facility/search.html:140
+msgid "※「今診療中」は診療科指定時に有効です"
+msgstr "*Tùy chọn “đang mở cửa” chỉ hoạt động khi đã chọn khoa cụ thể"
+
+#: app/templates/facility/search.html:145
+msgid "現在地を取得"
+msgstr "Lấy vị trí hiện tại"
+
+#: app/templates/facility/search.html:146
+msgid "検索する"
+msgstr "Tìm kiếm"
+
+#: app/templates/facility/search.html:147
+msgid "問診にもどる"
+msgstr "Quay lại bảng hỏi"
+
+#: app/templates/facility/search.html:149
+#: app/templates/facility/search.html:180
+msgid "位置情報が未設定です"
+msgstr "Chưa thiết lập thông tin vị trí"
+
+#: app/templates/facility/search.html:152
+msgid "詳細設定を表示（緯度・経度）"
+msgstr "Hiển thị cài đặt chi tiết (vĩ độ, kinh độ)"
+
+#: app/templates/facility/search.html:176
+msgid "地図で見る"
+msgstr "Xem trên bản đồ"
+
+#: app/templates/facility/search.html:177
+msgid "電話する"
+msgstr "Gọi điện thoại"
+
+#: app/templates/facility/search.html:178
+msgid "検索中…"
+msgstr "Đang tìm kiếm…"
+
+#: app/templates/facility/search.html:179
+msgid "該当がありませんでした"
+msgstr "Không tìm thấy kết quả phù hợp"
+
+#: app/templates/facility/search.html:181
+msgid "住所や駅名を入力してください"
+msgstr "Vui lòng nhập địa chỉ hoặc tên ga"
+
+#: app/templates/facility/search.html:182
+msgid "該当が見つかりませんでした"
+msgstr "Không tìm thấy kết quả"
+
+#: app/templates/facility/search.html:183
+msgid "位置情報の許可がブロックされています。アドレスバーの位置情報アイコンから「許可」にしてください。"
+msgstr "Quyền truy cập vị trí đã bị chặn. Vui lòng cho phép từ biểu tượng vị trí trên thanh địa chỉ."
+
+#: app/templates/facility/search.html:184
+msgid "位置情報サービスにアクセスできません（Wi-Fi/位置情報を再度オンに）。"
+msgstr "Không thể truy cập dịch vụ vị trí (hãy bật lại Wi-Fi hoặc dịch vụ định vị)."
+
+#: app/templates/facility/search.html:185
+msgid "位置情報の取得がタイムアウトしました。屋外で再試行するか、詳細設定から手入力してください。"
+msgstr "Hết thời gian lấy vị trí. Hãy thử lại ngoài trời hoặc nhập thủ công trong phần cài đặt chi tiết."
+
+#: app/templates/facility/search.html:186
+msgid "位置情報が取得できませんでした。"
+msgstr "Không thể lấy thông tin vị trí."
+
+#: app/templates/facility/search.html:326
+msgid "位置の取得に失敗しました"
+msgstr "Không thể lấy vị trí"
+
+#: app/templates/onboarding/complete.html:23
 msgid "セットアップ完了！"
 msgstr "Thiết lập hoàn tất!"
 
-#: templates/onboarding/complete.html:24
+#: app/templates/onboarding/complete.html:24
 msgid "Welcome to YuiMedi! You are all set up."
 msgstr "Chào mừng đến với YuiMedi! Bạn đã sẵn sàng."
 
-#: templates/onboarding/complete.html:27
+#: app/templates/onboarding/complete.html:27
 msgid "ホームへ"
 msgstr "Về trang chủ"
 
-#: templates/onboarding/complete.html:28
+#: app/templates/onboarding/complete.html:28
 msgid "プロフィールを編集"
 msgstr "Chỉnh sửa hồ sơ"
 
-#: templates/onboarding/language_select.html:23
+#: app/templates/onboarding/language_select.html:23
 msgid "言語を選択してください"
 msgstr "Vui lòng chọn ngôn ngữ"
 
-#: templates/onboarding/language_select.html:24
+#: app/templates/onboarding/language_select.html:24
 msgid "Please select your preferred language"
 msgstr "Vui lòng chọn ngôn ngữ bạn muốn"
 
-#: templates/onboarding/language_select.html:40
+#: app/templates/onboarding/language_select.html:40
 msgid "現在の言語"
 msgstr "Ngôn ngữ hiện tại"
 
-#: templates/onboarding/profile_setup.html:58
+#: app/templates/onboarding/profile_setup.html:7
+msgid "プロフィール設定"
+msgstr "Thiết lập hồ sơ"
+
+#: app/templates/onboarding/profile_setup.html:26
+msgid "削除"
+msgstr "Xóa"
+
+#: app/templates/onboarding/profile_setup.html:60
 msgid "プロフィールを設定してください"
 msgstr "Vui lòng thiết lập hồ sơ của bạn"
 
-#: templates/onboarding/profile_setup.html:59
+#: app/templates/onboarding/profile_setup.html:61
 msgid "Please set up your profile information"
 msgstr "Vui lòng nhập thông tin hồ sơ của bạn"
 
+#: app/templates/onboarding/profile_setup.html:67
+msgid "性別"
+msgstr "Giới tính"
+
+#: app/templates/onboarding/profile_setup.html:71
+msgid "男性"
+msgstr "Nam"
+
+#: app/templates/onboarding/profile_setup.html:75
+msgid "女性"
+msgstr "Nữ"
+
+#: app/templates/onboarding/profile_setup.html:79
+msgid "その他"
+msgstr "Khác"
+
+#: app/templates/onboarding/profile_setup.html:83
+msgid "回答しない"
+msgstr "Không trả lời"
+
+#: app/templates/onboarding/profile_setup.html:89
+msgid "生年月日"
+msgstr "Ngày sinh"
+
+#: app/templates/onboarding/profile_setup.html:92
+msgid "年齢は自動計算されます"
+msgstr "Tuổi sẽ được tính tự động"
+
+#: app/templates/onboarding/profile_setup.html:97
+#: app/templates/symptom/summary.html:110
+msgid "既往歴"
+msgstr "Tiền sử bệnh"
+
+#: app/templates/onboarding/profile_setup.html:99
+msgid "過去の病気や手術歴があれば記入してください"
+msgstr "Vui lòng ghi các bệnh đã mắc hoặc lịch sử phẫu thuật"
+
+#: app/templates/onboarding/profile_setup.html:100
+msgid "例：高血圧／虫垂炎手術（2018年）など"
+msgstr "Ví dụ: Tăng huyết áp / Phẫu thuật viêm ruột thừa (2018)"
+
+#: app/templates/onboarding/profile_setup.html:105
+#: app/templates/symptom/summary.html:111
+msgid "アレルギー"
+msgstr "Dị ứng"
+
+#: app/templates/onboarding/profile_setup.html:108
+msgid "Enterで追加（例：ピーナッツ、ペニシリン）"
+msgstr "Nhấn Enter để thêm (vd: đậu phộng, penicillin)"
+
+#: app/templates/onboarding/profile_setup.html:111
+msgid "よくある例：花粉、卵、乳、ピーナッツ、甲殻類、ペニシリン、NSAIDs など"
+msgstr "Ví dụ thường gặp: phấn hoa, trứng, sữa, đậu phộng, hải sản, penicillin, NSAIDs, v.v."
+
+#: app/templates/onboarding/profile_setup.html:116
+msgid "お住まいの市町村"
+msgstr "Thành phố/thị trấn nơi ở"
+
+#: app/templates/onboarding/profile_setup.html:117
+msgid "例：東京都渋谷区"
+msgstr "Ví dụ: Quận Shibuya, Tokyo"
+
+#: app/templates/onboarding/profile_setup.html:124
+msgid "保存して次へ"
+msgstr "Lưu và tiếp tục"
+
+#: app/templates/onboarding/profile_setup.html:125
+#: app/templates/symptom/input.html:119
+msgid "戻る"
+msgstr "Quay lại"
+
+#: app/templates/symptom/emergency.html:7
+#: app/templates/symptom/emergency.html:18
+msgid "夜間・救急案内"
+msgstr "Hướng dẫn cấp cứu và khám ban đêm"
+
+#: app/templates/symptom/emergency.html:20
+msgid "#7119（救急相談センター）に電話：症状の緊急度を看護師が相談に乗ります"
+msgstr "Gọi #7119 (Trung tâm tư vấn khẩn cấp): Y tá sẽ tư vấn về mức độ khẩn cấp của triệu chứng."
+
+#: app/templates/symptom/emergency.html:21
+msgid "意識障害・強い胸痛・激しい呼吸困難などは 119 で救急要請"
+msgstr "Nếu mất ý thức, đau ngực dữ dội hoặc khó thở, hãy gọi 119 để cấp cứu."
+
+#: app/templates/symptom/emergency.html:22
+msgid "自治体の夜間診療所：後で地図・検索を連携予定"
+msgstr "Phòng khám ban đêm của địa phương: sẽ được liên kết với bản đồ sau."
+
+#: app/templates/symptom/input.html:7
+msgid "症状入力"
+msgstr "Nhập triệu chứng"
+
+#: app/templates/symptom/input.html:87
+msgid "体調・症状を選んでください"
+msgstr "Vui lòng chọn tình trạng và triệu chứng của bạn"
+
+#: app/templates/symptom/input.html:101
+msgid "発症日時（不明なら空欄でOK）"
+msgstr "Thời điểm khởi phát (nếu không rõ, để trống cũng được)"
+
+#: app/templates/symptom/input.html:106
+msgid "体温（例：37.8）"
+msgstr "Nhiệt độ cơ thể (ví dụ: 37.8°C)"
+
+#: app/templates/symptom/input.html:109
+msgid "体温が測れない場合は空欄でOKです"
+msgstr "Nếu không thể đo nhiệt độ, có thể để trống."
+
+#: app/templates/symptom/input.html:113
+msgid "補足（飲んだ薬・持病・妊娠の可能性など）"
+msgstr "Ghi chú (thuốc đã uống, bệnh mãn tính, khả năng mang thai, v.v.)"
+
+#: app/templates/symptom/input.html:118
+msgid "つぎへ（要約を表示）"
+msgstr "Tiếp theo (hiển thị tóm tắt)"
+
+#: app/templates/symptom/summary.html:7 app/templates/symptom/summary.html:84
+msgid "自己問診票"
+msgstr "Phiếu tự khai bệnh"
+
+#: app/templates/symptom/summary.html:79
+msgid "医療職に見せる（印刷/共有）"
+msgstr "Hiển thị cho nhân viên y tế (in/chia sẻ)"
+
+#: app/templates/symptom/summary.html:80
+msgid "修正する"
+msgstr "Chỉnh sửa"
+
+#: app/templates/symptom/summary.html:86
+msgid "氏名"
+msgstr "Họ và tên"
+
+#: app/templates/symptom/summary.html:88
+msgid "年齢"
+msgstr "Tuổi"
+
+#: app/templates/symptom/summary.html:91
+msgid "主な症状"
+msgstr "Triệu chứng chính"
+
+#: app/templates/symptom/summary.html:95
+msgid "（未選択）"
+msgstr "(Chưa chọn)"
+
+#: app/templates/symptom/summary.html:100
+msgid "発症日時"
+msgstr "Thời điểm khởi phát"
+
+#: app/templates/symptom/summary.html:100
+msgid "不明"
+msgstr "Không rõ"
+
+#: app/templates/symptom/summary.html:101
+msgid "体温"
+msgstr "Nhiệt độ"
+
+#: app/templates/symptom/summary.html:101
+msgid "未測定"
+msgstr "Chưa đo"
+
+#: app/templates/symptom/summary.html:104
+msgid "補足"
+msgstr "Ghi chú"
+
+#: app/templates/symptom/summary.html:105
+msgid "特記事項なし"
+msgstr "Không có ghi chú đặc biệt"
+
+#: app/templates/symptom/summary.html:110
+#: app/templates/symptom/summary.html:111
+msgid "なし"
+msgstr "Không có"
+
+#: app/templates/symptom/summary.html:112
+msgid "住所（市町村）"
+msgstr "Địa chỉ (thành phố/thị trấn)"
+
+#: app/templates/symptom/summary.html:116
+msgid "近くの病院を探す"
+msgstr "Tìm bệnh viện gần bạn"
+
+#: app/templates/symptom/summary.html:117
+msgid "近くの薬局を探す"
+msgstr "Tìm nhà thuốc gần bạn"
+
+#: app/templates/symptom/summary.html:118
+msgid "地図"
+msgstr "Bản đồ"
+
+#~ msgid "施設データ取得エラー:"
+#~ msgstr "Lỗi lấy dữ liệu cơ sở:"

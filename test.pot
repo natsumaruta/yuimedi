@@ -1,0 +1,103 @@
+# Translations template for PROJECT.
+# Copyright (C) 2025 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2025.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2025-10-11 16:10+0900\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: app/templates/onboarding/profile_setup.html:7
+msgid "プロフィール設定"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:26
+msgid "削除"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:60
+msgid "プロフィールを設定してください"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:61
+msgid "Please set up your profile information"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:67
+msgid "性別"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:71
+msgid "男性"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:75
+msgid "女性"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:79
+msgid "その他"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:83
+msgid "回答しない"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:89
+msgid "生年月日"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:92
+msgid "年齢は自動計算されます"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:97
+msgid "既往歴"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:99
+msgid "過去の病気や手術歴があれば記入してください"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:100
+msgid "例：高血圧／虫垂炎手術（2018年）など"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:105
+msgid "アレルギー"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:108
+msgid "Enterで追加（例：ピーナッツ、ペニシリン）"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:111
+msgid "よくある例：花粉、卵、乳、ピーナッツ、甲殻類、ペニシリン、NSAIDs など"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:116
+msgid "お住まいの市町村"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:117
+msgid "例：東京都渋谷区"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:124
+msgid "保存して次へ"
+msgstr ""
+
+#: app/templates/onboarding/profile_setup.html:125
+msgid "戻る"
+msgstr ""
+

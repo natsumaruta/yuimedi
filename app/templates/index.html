@@ -38,9 +38,9 @@
         <!-- main -->
         <main class="main">
             {% if current_user.is_authenticated %}
-            <p class="greeting">{{ current_user.name }}{{ ('のことが心配です…') }}</p>
+            <p class="greeting">{{ current_user.name }}{{ _('のことが心配です…') }}</p>
             {% else %}
-            <p class="greeting">{{ ('ログインしていません') }}</p>
+            <p class="greeting">{{ _('ログインしていません') }}</p>
             {% endif %}
 
             <h2>{{ _('体調が悪いですか？') }}</h2>

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2025-10-07 13:36+0900\n"
+"POT-Creation-Date: 2025-10-11 16:28+0900\n"
 "PO-Revision-Date: 2025-10-07 12:50+0900\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh\n"
@@ -18,39 +18,407 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: templates/onboarding/complete.html:23
+#: app/templates/index.html:41
+msgid "のことが心配です…"
+msgstr "我很担心你……"
+
+#: app/templates/index.html:43
+msgid "ログインしていません"
+msgstr "尚未登录"
+
+#: app/templates/index.html:46
+msgid "体調が悪いですか？"
+msgstr "你感觉不舒服吗？"
+
+#: app/templates/index.html:48
+msgid "病院またはドラッグストアに行く"
+msgstr "去医院或药店"
+
+#: app/templates/index.html:49
+msgid "夜間・救急受診希望"
+msgstr "夜间或急诊就诊"
+
+#: app/templates/map.html:28
+msgid "行き先"
+msgstr "目的地"
+
+#: app/templates/facility/search.html:104 app/templates/map.html:29
+msgid "病院"
+msgstr "医院"
+
+#: app/templates/facility/search.html:106 app/templates/map.html:30
+msgid "診療所"
+msgstr "诊所"
+
+#: app/templates/map.html:31
+msgid "歯科"
+msgstr "牙科"
+
+#: app/templates/map.html:32
+msgid "薬局"
+msgstr "药店"
+
+#: app/templates/map.html:34
+msgid "現在位置を取得する"
+msgstr "获取当前位置"
+
+#: app/templates/map.html:47
+msgid "医療機関情報の取得に失敗しました"
+msgstr "获取医疗机构信息失败"
+
+#: app/templates/map.html:48
+msgid "現在地が取得できませんでした。デフォルト位置で表示します。"
+msgstr "无法获取当前位置。将显示默认位置。"
+
+#: app/templates/map.html:49
+msgid "診療科リストの読み込みに失敗:"
+msgstr "加载科室列表失败："
+
+#: app/templates/facility/search.html:7
+msgid "医療機関検索"
+msgstr "搜索医疗机构"
+
+#: app/templates/facility/search.html:98
+msgid "医療機関を探す"
+msgstr "查找医疗机构"
+
+#: app/templates/facility/search.html:102
+msgid "種別"
+msgstr "类别"
+
+#: app/templates/facility/search.html:107
+msgid "薬局（後日対応）"
+msgstr "药店（稍后支持）"
+
+#: app/templates/facility/search.html:113
+msgid "半径 (km)"
+msgstr "半径（公里）"
+
+#: app/templates/facility/search.html:115
+msgid "人里から離れた地域でも探せます（最大150km）"
+msgstr "即使在偏远地区也可搜索（最多150公里）"
+
+#: app/templates/facility/search.html:120
+msgid "例: 新宿駅 / 東京都渋谷区"
+msgstr "例如：新宿站 / 东京都涩谷区"
+
+#: app/templates/facility/search.html:121
+msgid "住所から位置を設定"
+msgstr "通过地址设置位置"
+
+#: app/templates/facility/search.html:126
+msgid "診療科"
+msgstr "科室"
+
+#: app/templates/facility/search.html:128
+msgid "指定なし"
+msgstr "未指定"
+
+#: app/templates/facility/search.html:138
+msgid "今診療中のみ"
+msgstr "仅显示营业中的机构"
+
+#: app/templates/facility/search.html:140
+msgid "※「今診療中」は診療科指定時に有効です"
+msgstr "※仅在选择科室时可使用“营业中”选项"
+
+#: app/templates/facility/search.html:145
+msgid "現在地を取得"
+msgstr "获取当前位置"
+
+#: app/templates/facility/search.html:146
+msgid "検索する"
+msgstr "搜索"
+
+#: app/templates/facility/search.html:147
+msgid "問診にもどる"
+msgstr "返回问诊"
+
+#: app/templates/facility/search.html:149
+#: app/templates/facility/search.html:180
+msgid "位置情報が未設定です"
+msgstr "位置信息未设置"
+
+#: app/templates/facility/search.html:152
+msgid "詳細設定を表示（緯度・経度）"
+msgstr "显示详细设置（纬度/经度）"
+
+#: app/templates/facility/search.html:176
+msgid "地図で見る"
+msgstr "在地图上查看"
+
+#: app/templates/facility/search.html:177
+msgid "電話する"
+msgstr "拨打电话"
+
+#: app/templates/facility/search.html:178
+msgid "検索中…"
+msgstr "正在搜索…"
+
+#: app/templates/facility/search.html:179
+msgid "該当がありませんでした"
+msgstr "未找到结果"
+
+#: app/templates/facility/search.html:181
+msgid "住所や駅名を入力してください"
+msgstr "请输入地址或车站名称"
+
+#: app/templates/facility/search.html:182
+msgid "該当が見つかりませんでした"
+msgstr "未找到匹配结果"
+
+#: app/templates/facility/search.html:183
+msgid "位置情報の許可がブロックされています。アドレスバーの位置情報アイコンから「許可」にしてください。"
+msgstr "位置权限被阻止。请从地址栏的定位图标中选择“允许”。"
+
+#: app/templates/facility/search.html:184
+msgid "位置情報サービスにアクセスできません（Wi-Fi/位置情報を再度オンに）。"
+msgstr "无法访问定位服务（请重新开启 Wi-Fi/定位服务）。"
+
+#: app/templates/facility/search.html:185
+msgid "位置情報の取得がタイムアウトしました。屋外で再試行するか、詳細設定から手入力してください。"
+msgstr "获取位置信息超时。请在户外重试或在详细设置中手动输入。"
+
+#: app/templates/facility/search.html:186
+msgid "位置情報が取得できませんでした。"
+msgstr "无法获取位置信息。"
+
+#: app/templates/facility/search.html:326
+msgid "位置の取得に失敗しました"
+msgstr "位置获取失败"
+
+#: app/templates/onboarding/complete.html:23
 msgid "セットアップ完了！"
 msgstr "设置完成！"
 
-#: templates/onboarding/complete.html:24
+#: app/templates/onboarding/complete.html:24
 msgid "Welcome to YuiMedi! You are all set up."
 msgstr "欢迎使用 YuiMedi！您已准备就绪。"
 
-#: templates/onboarding/complete.html:27
+#: app/templates/onboarding/complete.html:27
 msgid "ホームへ"
 msgstr "返回主页"
 
-#: templates/onboarding/complete.html:28
+#: app/templates/onboarding/complete.html:28
 msgid "プロフィールを編集"
 msgstr "编辑个人资料"
 
-#: templates/onboarding/language_select.html:23
+#: app/templates/onboarding/language_select.html:23
 msgid "言語を選択してください"
 msgstr "请选择语言"
 
-#: templates/onboarding/language_select.html:24
+#: app/templates/onboarding/language_select.html:24
 msgid "Please select your preferred language"
 msgstr "请选择您偏好的语言"
 
-#: templates/onboarding/language_select.html:40
+#: app/templates/onboarding/language_select.html:40
 msgid "現在の言語"
 msgstr "当前语言"
 
-#: templates/onboarding/profile_setup.html:58
+#: app/templates/onboarding/profile_setup.html:7
+msgid "プロフィール設定"
+msgstr "个人资料设置"
+
+#: app/templates/onboarding/profile_setup.html:26
+msgid "削除"
+msgstr "删除"
+
+#: app/templates/onboarding/profile_setup.html:60
 msgid "プロフィールを設定してください"
 msgstr "请设置您的个人资料"
 
-#: templates/onboarding/profile_setup.html:59
+#: app/templates/onboarding/profile_setup.html:61
 msgid "Please set up your profile information"
 msgstr "请填写您的个人信息"
 
+#: app/templates/onboarding/profile_setup.html:67
+msgid "性別"
+msgstr "性别"
+
+#: app/templates/onboarding/profile_setup.html:71
+msgid "男性"
+msgstr "男性"
+
+#: app/templates/onboarding/profile_setup.html:75
+msgid "女性"
+msgstr "女性"
+
+#: app/templates/onboarding/profile_setup.html:79
+msgid "その他"
+msgstr "其他"
+
+#: app/templates/onboarding/profile_setup.html:83
+msgid "回答しない"
+msgstr "不回答"
+
+#: app/templates/onboarding/profile_setup.html:89
+msgid "生年月日"
+msgstr "出生日期"
+
+#: app/templates/onboarding/profile_setup.html:92
+msgid "年齢は自動計算されます"
+msgstr "年龄将自动计算"
+
+#: app/templates/onboarding/profile_setup.html:97
+#: app/templates/symptom/summary.html:110
+msgid "既往歴"
+msgstr "既往病史"
+
+#: app/templates/onboarding/profile_setup.html:99
+msgid "過去の病気や手術歴があれば記入してください"
+msgstr "如有既往疾病或手术史，请填写"
+
+#: app/templates/onboarding/profile_setup.html:100
+msgid "例：高血圧／虫垂炎手術（2018年）など"
+msgstr "例：高血压／阑尾炎手术（2018年）等"
+
+#: app/templates/onboarding/profile_setup.html:105
+#: app/templates/symptom/summary.html:111
+msgid "アレルギー"
+msgstr "过敏"
+
+#: app/templates/onboarding/profile_setup.html:108
+msgid "Enterで追加（例：ピーナッツ、ペニシリン）"
+msgstr "按 Enter 添加（例：花生、青霉素）"
+
+#: app/templates/onboarding/profile_setup.html:111
+msgid "よくある例：花粉、卵、乳、ピーナッツ、甲殻類、ペニシリン、NSAIDs など"
+msgstr "常见示例：花粉、鸡蛋、乳制品、花生、甲壳类、青霉素、NSAIDs 等"
+
+#: app/templates/onboarding/profile_setup.html:116
+msgid "お住まいの市町村"
+msgstr "居住的市/町村"
+
+#: app/templates/onboarding/profile_setup.html:117
+msgid "例：東京都渋谷区"
+msgstr "例：东京都涩谷区"
+
+#: app/templates/onboarding/profile_setup.html:124
+msgid "保存して次へ"
+msgstr "保存并继续"
+
+#: app/templates/onboarding/profile_setup.html:125
+#: app/templates/symptom/input.html:119
+msgid "戻る"
+msgstr "返回"
+
+#: app/templates/symptom/emergency.html:7
+#: app/templates/symptom/emergency.html:18
+msgid "夜間・救急案内"
+msgstr "夜间/急诊指南"
+
+#: app/templates/symptom/emergency.html:20
+msgid "#7119（救急相談センター）に電話：症状の緊急度を看護師が相談に乗ります"
+msgstr "拨打 #7119（急救咨询中心）：护士会就症状的紧急程度提供咨询。"
+
+#: app/templates/symptom/emergency.html:21
+msgid "意識障害・強い胸痛・激しい呼吸困難などは 119 で救急要請"
+msgstr "如有意识障碍、剧烈胸痛或严重呼吸困难，请拨打 119 呼叫急救。"
+
+#: app/templates/symptom/emergency.html:22
+msgid "自治体の夜間診療所：後で地図・検索を連携予定"
+msgstr "地方政府夜间诊疗所：稍后将支持地图与搜索联动。"
+
+#: app/templates/symptom/input.html:7
+msgid "症状入力"
+msgstr "输入症状"
+
+#: app/templates/symptom/input.html:87
+msgid "体調・症状を選んでください"
+msgstr "请选择身体状况和症状"
+
+#: app/templates/symptom/input.html:101
+msgid "発症日時（不明なら空欄でOK）"
+msgstr "发病时间（不清楚可留空）"
+
+#: app/templates/symptom/input.html:106
+msgid "体温（例：37.8）"
+msgstr "体温（例：37.8°C）"
+
+#: app/templates/symptom/input.html:109
+msgid "体温が測れない場合は空欄でOKです"
+msgstr "无法测量体温时可留空。"
+
+#: app/templates/symptom/input.html:113
+msgid "補足（飲んだ薬・持病・妊娠の可能性など）"
+msgstr "补充说明（服用的药物、慢性病、怀孕可能性等）"
+
+#: app/templates/symptom/input.html:118
+msgid "つぎへ（要約を表示）"
+msgstr "下一步（显示摘要）"
+
+#: app/templates/symptom/summary.html:7 app/templates/symptom/summary.html:84
+msgid "自己問診票"
+msgstr "自我问诊表"
+
+#: app/templates/symptom/summary.html:79
+msgid "医療職に見せる（印刷/共有）"
+msgstr "给医务人员查看（打印/分享）"
+
+#: app/templates/symptom/summary.html:80
+msgid "修正する"
+msgstr "修改"
+
+#: app/templates/symptom/summary.html:86
+msgid "氏名"
+msgstr "姓名"
+
+#: app/templates/symptom/summary.html:88
+msgid "年齢"
+msgstr "年龄"
+
+#: app/templates/symptom/summary.html:91
+msgid "主な症状"
+msgstr "主要症状"
+
+#: app/templates/symptom/summary.html:95
+msgid "（未選択）"
+msgstr "（未选择）"
+
+#: app/templates/symptom/summary.html:100
+msgid "発症日時"
+msgstr "发病时间"
+
+#: app/templates/symptom/summary.html:100
+msgid "不明"
+msgstr "不明"
+
+#: app/templates/symptom/summary.html:101
+msgid "体温"
+msgstr "体温"
+
+#: app/templates/symptom/summary.html:101
+msgid "未測定"
+msgstr "未测量"
+
+#: app/templates/symptom/summary.html:104
+msgid "補足"
+msgstr "补充说明"
+
+#: app/templates/symptom/summary.html:105
+msgid "特記事項なし"
+msgstr "无特别事项"
+
+#: app/templates/symptom/summary.html:110
+#: app/templates/symptom/summary.html:111
+msgid "なし"
+msgstr "无"
+
+#: app/templates/symptom/summary.html:112
+msgid "住所（市町村）"
+msgstr "地址（市/町村）"
+
+#: app/templates/symptom/summary.html:116
+msgid "近くの病院を探す"
+msgstr "搜索附近的医院"
+
+#: app/templates/symptom/summary.html:117
+msgid "近くの薬局を探す"
+msgstr "搜索附近的药店"
+
+#: app/templates/symptom/summary.html:118
+msgid "地図"
+msgstr "地图"
+
+#~ msgid "施設データ取得エラー:"
+#~ msgstr "设施数据获取错误："

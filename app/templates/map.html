@@ -25,13 +25,13 @@
 
     <div class="controls">
         <select id="kind" class="select">
-            <option value="">行き先</option>
-            <option value="hospital">病院</option>
-            <option value="clinic">診療所</option>
-            <option value="dental">歯科</option>
-            <option value="pharmacy">薬局</option>
+            <option value="">{{ _('行き先') }}</option>
+            <option value="hospital">{{ _('病院') }}</option>
+            <option value="clinic">{{ _('診療所') }}</option>
+            <option value="dental">{{ _('歯科') }}</option>
+            <option value="pharmacy">{{ _('薬局') }}</option>
         </select>
-        <button id="btn" class="btn btn-outline">現在位置を取得する</button>
+        <button id="btn" class="btn btn-outline">{{ _('現在位置を取得する') }}</button>
 
     </div>
     <!-- 診療科：ここにJSで挿入 -->
@@ -41,6 +41,13 @@
     <script>
         // 現在の言語を取得
         const currentLang = "{{ session.lang or 'ja' }}";
+        
+        // 翻訳済みメッセージをJavaScriptに渡す
+        const messages = {
+            facilityLoadError: "{{ _('医療機関情報の取得に失敗しました') }}",
+            locationError: "{{ _('現在地が取得できませんでした。デフォルト位置で表示します。') }}",
+            deptLoadError: "{{ _('診療科リストの読み込みに失敗:') }}"
+        };
         
 
         // JSON を読んで診療科ボタンを描画
@@ -66,7 +73,7 @@
 
                 box.appendChild(frag);
             })
-            .catch(err => console.error("診療科リストの読み込みに失敗:", err));
+            .catch(err => console.error(messages.deptLoadError, err));
 
         // 選択中の診療科を配列で取得（.is-active）
         function getSelectedDepts() {
@@ -118,7 +125,7 @@
                 },
                 err => {
                     console.warn("位置情報エラー:", err);
-                    alert("現在地が取得できませんでした。デフォルト位置で表示します。");
+                    alert(messages.facilityLoadError);
                     if (!userMarker) {
                         userMarker = L.marker([DEFAULT_LAT, DEFAULT_LNG]).addTo(map).bindPopup("デフォルト位置");
                     }
