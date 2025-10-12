@@ -882,6 +882,13 @@ map {
     /* hover時に少し濃く */
 }
 
+/* 腹痛の詳細部分を縦並びに */
+#abdominal_pain-details .field-group.vertical {
+    display: flex;
+    flex-direction: column;
+    /* ✅ これで縦方向に並ぶ */
+}
+
 /* スマホでは列数を調整して詰める */
 @media (max-width: 640px) {
     #dept-box {
